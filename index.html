@@ -64,6 +64,22 @@
     <div class="atlas-detail" id="atlasDetail" aria-live="polite"></div>
   </section>
 
+  <section class="featurepanel" aria-label="Dissent Ledger">
+    <div class="fp-head"><div><small class="eyebrow">Dissent Ledger</small>
+    <h2>Where the agents disagree.</h2>
+    <p>Recorded consensus, not correctness. A human resolves each conflict — the decision is written into the pack and bundle.</p></div>
+    <span class="fp-badge" id="dissentBadge">No run yet</span></div>
+    <div id="dissentList" class="dissent-grid"></div>
+  </section>
+
+  <section class="featurepanel" aria-label="Claim Contract">
+    <div class="fp-head"><div><small class="eyebrow">Claim Contract Compiler</small>
+    <h2>The issue, compiled into a contract.</h2>
+    <p>Interpretation — maintainer confirmation required. Unconfirmed items keep the contract from reading “ready”.</p></div>
+    <span class="fp-badge" id="contractBadge">Not compiled</span></div>
+    <div id="contractBody"></div>
+  </section>
+
   <section class="mission" aria-label="Mission flight recorder">
     <div class="mission-head">
       <div><small class="eyebrow">Mission flight recorder</small>
@@ -188,6 +204,12 @@
   <div class="rail" id="rail"></div>
   <p class="muted" id="pipeEmpty">No run yet. Start from Run — artifacts appear here connected by the evidence thread.</p>
   <div id="artifacts"></div>
+  <section class="featurepanel" aria-label="Counterfactual patch compare">
+    <div class="fp-head"><div><small class="eyebrow">Counterfactual Compare</small>
+    <h2>What if we shipped less — or nothing?</h2>
+    <p>Static comparison only; no behavioural success claim for any variant.</p></div></div>
+    <div id="counterfactual" class="cf-grid"></div>
+  </section>
   <div class="card" id="playCard">
     <h3>Try to break the verifier</h3>
     <p class="muted">Synthetic fixtures run through the actual verifier functions (apply, caps, protected paths, syntax) — not a repository test. Watch the veto work instead of trusting a badge.</p>
@@ -211,6 +233,14 @@
       <p id="unprovenText">Run the seeded proof or a live issue. Missing evidence will stay “not run” or “blocked” — never a pass.</p>
     </div>
   </div>
+
+  <section class="featurepanel" aria-label="Adversarial scenario matrix">
+    <div class="fp-head"><div><small class="eyebrow">Adversarial Scenario Matrix</small>
+    <h2>Try to break the claim, scenario by scenario.</h2>
+    <p>Seeded scenarios carry executed results. Live scenarios stay UNRUN until a human marks evidence — never auto-passed.</p></div>
+    <span class="fp-badge" id="scenarioBadge">0 scenarios</span></div>
+    <div id="scenarioList" class="scenario-grid"></div>
+  </section>
 
   <h2 class="sectiontitle">Evidence index</h2>
   <input id="evSearch" placeholder="Search evidence (id, file, agent, text)" autocomplete="off">
@@ -268,6 +298,13 @@
       <label class="btn filebtn">Import test results<input type="file" id="resultsFile" accept="application/json,.json" hidden></label>
     </div>
     <p class="muted" id="resultsOut" role="status" aria-live="polite">Repository tests are not run by PatchCrew. Import a matching results file after running them in a disposable environment.</p>
+    <h3>Local Evidence Kit</h3>
+    <p class="muted">Run requested externally — the browser did not execute repository code. Copy-ready commands, expected evidence files, the exact fingerprint and the contract checklist in one kit.</p>
+    <div class="actions">
+      <button class="btn" id="kitBtn">Download evidence kit (.md)</button>
+      <button class="btn" id="kitCopyBtn">Copy run commands</button>
+    </div>
+    <pre id="kitPreview" class="pack">Run the pipeline — the kit is generated from the exact candidate, its fingerprint and the discovered test commands.</pre>
     <details class="modelbox">
       <summary>Manifest preview</summary>
       <pre id="manifestPreview">Run the pipeline to generate a manifest.</pre>

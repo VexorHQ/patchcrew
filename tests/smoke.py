@@ -188,6 +188,35 @@ with sync_playwright() as pw:
     pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(300)
     pg.click("[data-atlas-node='evidence']"); pg.wait_for_timeout(300)
     check("atlas evidence detail lists EV", "EV-001" in pg.inner_text("#atlasDetail"))
+    # ---- new features round (JarvisAI-ranked) + modern motion ----
+    check("dissent ledger populated", pg.locator(".dissent-card").count()>=1 and "dissent ledger" in pg.inner_text("[data-page='run']").lower())
+    pg.click("[data-dissent][data-decision='accepted']"); pg.wait_for_timeout(300)
+    check("dissent decision recorded", "Human decision recorded: accepted" in pg.inner_text("#dissentList"))
+    check("claim contract compiled", pg.locator(".contract-item").count()>=5 and "claim contract" in pg.inner_text("[data-page='run']").lower())
+    check("contract honesty label", "maintainer confirmation required" in pg.inner_text("[data-page='run']"))
+    pg.click("#bottomNav [data-go='pipeline']"); pg.wait_for_timeout(300)
+    check("counterfactual 3 variants", pg.locator(".cf-card").count()==3 and "No-change fallback" in pg.inner_text("#counterfactual"))
+    pg.click("#bottomNav [data-go='evidence']"); pg.wait_for_timeout(300)
+    check("scenario matrix executed+unrun", "Executed (seeded)" in pg.inner_text("#scenarioList") and "UNRUN" in pg.inner_text("#scenarioList"))
+    pg.click("[data-scenario='edge-empty'][data-mark='fail']"); pg.wait_for_timeout(300)
+    check("scenario human mark recorded", "1 fail" in pg.inner_text("#scenarioBadge"))
+    pg.click("#bottomNav [data-go='export']"); pg.wait_for_timeout(300)
+    check("evidence kit preview honest", "did not execute repository code" in pg.inner_text("#kitPreview") and "Local Evidence Kit" in pg.inner_text("[data-page='export']"))
+    with pg.expect_download() as dl2:
+        pg.click("#kitBtn")
+    kit_path="/tmp/patchcrew-kit-test.md"; dl2.value.save_as(kit_path)
+    kit=open(kit_path).read()
+    check("evidence kit download content", "Claim contract checklist" in kit and "Scenario matrix" in kit and "Dissent" in kit)
+    check("pack includes new sections", "## Dissent ledger" in pg.inner_text("#pack") and "## Claim contract" in pg.inner_text("#pack") and "## Scenario matrix" in pg.inner_text("#pack"))
+    pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(300)
+    motion=pg.evaluate("""()=>{const n=document.querySelector('.atlas-node');const cs=getComputedStyle(n);
+      return {radius:cs.borderTopLeftRadius,anim:cs.animationName,clip:cs.clipPath}}""")
+    check("modern motion not slab", motion["radius"]=="20px" and motion["anim"] in ("nodeFloat","none") and motion["clip"]=="none")
+    pg.wait_for_timeout(600)
+    navanim=pg.evaluate("""()=>{const b=document.querySelector("#bottomNav button.on");
+      const cs=getComputedStyle(b,"::before");const svg=getComputedStyle(b.querySelector("svg"));
+      return {pillOpacity:cs.opacity,pillTransition:cs.transitionProperty,svgTransform:svg.transform}}""")
+    check("nav bar animated active pill", navanim["pillOpacity"]=="1" and "transform" in navanim["pillTransition"] and navanim["svgTransform"]!="none")
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)

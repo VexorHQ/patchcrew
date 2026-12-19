@@ -650,3 +650,197 @@ input,textarea{border-radius:14px}
   .atlas-wire i{width:24px;height:20px;margin-top:-10px}
   .atlas-edge>span:last-child{background:#22303E;border-color:#556B80}
 }
+
+/* ---- New features + modern motion (2026-12-19, JarvisAI-ranked) ----
+   Animation modernized: the heavy slab/bolt/slug hardware language is
+   retired. Motion is now spring-eased glass: soft lift, blur-fade page
+   entry, flowing light along connectors, gentle status breathing.
+   All of it still dies under prefers-reduced-motion. */
+.featurepanel{position:relative;margin:22px 0;padding:20px;border:1px solid var(--border-soft);
+  border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 55%,transparent),var(--panel,#141B24);
+  box-shadow:0 24px 60px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:panelIn .7s cubic-bezier(.22,1,.36,1) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.fp-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.fp-head h2{font-size:22px;letter-spacing:-.02em;margin:5px 0 5px}
+.fp-head p{color:var(--text-2);font-size:13.5px;margin:0;max-width:58ch}
+.fp-badge{flex:none;font-family:var(--mono);font-size:11px;font-weight:700;padding:8px 12px;border-radius:99px;
+  border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text-2);white-space:nowrap}
+.dissent-grid,.cf-grid,.scenario-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.contract-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.dissent-card,.cf-card,.scenario-card{border:1px solid var(--border-soft);border-radius:18px;padding:15px;
+  background:rgba(255,255,255,.025);min-width:0;
+  transition:transform .35s cubic-bezier(.22,1.4,.36,1),border-color .25s,background .25s,box-shadow .35s;
+  animation:panelIn .6s cubic-bezier(.22,1,.36,1) both}
+.dissent-card:hover,.cf-card:hover,.scenario-card:hover{transform:translateY(-3px);border-color:#46586A;
+  box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dissent-card small,.cf-card small,.scenario-card small{display:block;color:var(--text-3);font-family:var(--mono);font-size:11px;margin-bottom:6px}
+.dissent-card b,.cf-card b,.scenario-card b{display:block;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.dissent-card p,.cf-card p,.scenario-card p{color:var(--text-2);font-size:13px;margin:7px 0 0;overflow-wrap:anywhere}
+.dissent-card.resolved{border-color:#2C5A3E;background:rgba(46,160,90,.06)}
+.cf-card.lead{border-color:rgba(199,244,100,.55);background:rgba(199,244,100,.05)}
+.cf-card dl{margin:11px 0 0;display:grid;gap:7px}
+.cf-card dl div{display:flex;justify-content:space-between;gap:14px}
+.cf-card dt{color:var(--text-3);font-size:12px}.cf-card dd{margin:0;font-size:12.5px;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.scenario-card.pass{border-color:#2C5A3E}.scenario-card.fail{border-color:#6E3438}
+.contract-item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border-soft);border-radius:16px;
+  padding:13px 14px;background:rgba(255,255,255,.02);cursor:pointer;min-height:44px;
+  transition:border-color .25s,background .25s,transform .3s cubic-bezier(.22,1.4,.36,1)}
+.contract-item:hover{transform:translateX(3px);border-color:#46586A}
+.contract-item.done{border-color:#2C5A3E;background:rgba(46,160,90,.05)}
+.contract-item input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--lime)}
+.contract-item span{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.contract-item b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:3px}
+.contract-item small{display:block;color:var(--text-3);font-size:12px;margin-top:3px}
+.btn.mini{min-height:44px;padding:9px 15px;font-size:13px}
+@media(min-width:760px){
+  .dissent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .contract-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){.fp-head{flex-direction:column}.featurepanel{padding:16px;border-radius:20px}}
+
+/* Modern motion overrides — replace heavy hardware animation */
+.page.active{animation:pageIn .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.atlas-node{border-radius:20px!important;clip-path:none;
+  box-shadow:0 18px 44px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)!important;
+  transition:transform .45s cubic-bezier(.22,1.35,.36,1),border-color .25s,background .25s,box-shadow .45s;
+  animation:nodeFloat .8s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+.atlas-node:before,.atlas-node:after{display:none!important}
+@keyframes nodeFloat{from{opacity:0;transform:translateY(22px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.atlas-node:hover{transform:translateY(-5px) scale(1.012);border-color:#556B80;
+  box-shadow:0 28px 60px rgba(0,0,0,.42),0 0 0 1px rgba(199,244,100,.18),inset 0 1px 0 rgba(255,255,255,.09)!important}
+.atlas-node:active{transform:translateY(-1px) scale(.995);transition-duration:.12s}
+.atlas-node.sel{transform:translateY(-3px);border-color:var(--lime);
+  box-shadow:0 24px 54px rgba(0,0,0,.4),0 0 0 1px var(--lime),0 12px 44px rgba(199,244,100,.14)!important}
+.atlas-dot{width:12px!important;height:12px!important;border-radius:50%!important;clip-path:none!important;
+  border:3px solid #0E141B!important;transform:none!important}
+.atlas-node.sel .atlas-dot{transform:none!important;animation:atlasPulse 1.8s ease-in-out infinite}
+.atlas-wire{width:3px!important;height:38px;border:0!important;border-radius:99px!important;
+  background:linear-gradient(180deg,transparent,#3D5064 30%,#3D5064 70%,transparent)!important;box-shadow:none!important}
+.atlas-wire:before,.atlas-wire:after{display:none!important}
+.atlas-wire i{width:9px!important;height:9px!important;margin-left:-4.5px!important;border-radius:50%!important;
+  background:var(--lime)!important;box-shadow:0 0 14px rgba(199,244,100,.85);
+  animation:flowLightY 2.4s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes flowLightY{0%{top:-4px;opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}75%{opacity:1}100%{top:34px;opacity:0;transform:scale(.6)}}
+.atlas-edge.gap .atlas-wire{background:repeating-linear-gradient(180deg,#5A3438 0 5px,transparent 5px 11px)!important}
+.atlas-edge.gap .atlas-wire i{background:var(--red)!important;box-shadow:0 0 12px rgba(224,82,82,.7);animation-name:flowGapY}
+@keyframes flowGapY{0%{top:-4px;opacity:0}35%{top:15px;opacity:1}65%{top:15px;opacity:.9}100%{top:15px;opacity:0}}
+.atlas-edge{animation:panelIn .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+.atlas-edge>span:last-child{border-radius:99px!important;box-shadow:none!important;
+  transition:transform .35s cubic-bezier(.22,1.4,.36,1),color .2s,border-color .2s}
+.atlas-live{border-radius:99px;box-shadow:none}
+.atlas-live i{width:8px;height:8px;border-radius:50%;transform:none;animation:atlasPulse 1.8s ease-in-out infinite}
+.atlas-detail{border-radius:20px;animation:panelIn .55s cubic-bezier(.22,1,.36,1) both}
+.atlas-gaps{border-radius:18px;box-shadow:none}
+.atlas-chip{border-radius:99px;box-shadow:none}
+.atlas-step{border-radius:99px}
+.btn{transition:transform .35s cubic-bezier(.22,1.4,.36,1),border-color .2s,background .2s,box-shadow .35s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98);transition-duration:.1s;box-shadow:none}
+.card,.art,.proofrow,.mstage{transition:transform .4s cubic-bezier(.22,1.3,.36,1),border-color .25s,box-shadow .4s}
+.art{animation:panelIn .6s cubic-bezier(.22,1,.36,1) both}
+.proofrow:hover,.mstage:hover{transform:translateY(-2px)}
+@media(min-width:900px){
+  .atlas-wire{width:48px!important;height:3px!important;
+    background:linear-gradient(90deg,transparent,#3D5064 30%,#3D5064 70%,transparent)!important}
+  .atlas-wire i{left:-4px;top:50%;margin:-4.5px 0 0!important;animation-name:flowLightX}
+  @keyframes flowLightX{0%{left:-4px;opacity:0;transform:scale(.6)}25%{opacity:1;transform:scale(1)}75%{opacity:1}100%{left:44px;opacity:0;transform:scale(.6)}}
+  .atlas-edge.gap .atlas-wire{background:repeating-linear-gradient(90deg,#5A3438 0 5px,transparent 5px 11px)!important}
+  .atlas-edge.gap .atlas-wire i{animation-name:flowGapX}
+  @keyframes flowGapX{0%{left:-4px;opacity:0}35%{left:20px;opacity:1}65%{left:20px;opacity:.9}100%{left:20px;opacity:0}}
+  .atlas-dot{left:auto!important;right:15px;top:15px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .featurepanel,.dissent-card,.cf-card,.scenario-card,.page.active,.atlas-node,.atlas-edge,.atlas-detail,.art{animation:none!important}
+  .atlas-wire i,.atlas-live i,.atlas-node.sel .atlas-dot{animation:none!important}
+  .btn:hover,.atlas-node:hover,.dissent-card:hover,.cf-card:hover,.scenario-card:hover,.contract-item:hover{transform:none!important}
+}
+
+/* Animation skills pass (animate / emil-design-eng / animation-performance):
+   purpose+frequency gate, UI durations <300ms, transform/opacity only
+   (no animated blur/shadow), hover gated to hover-capable devices,
+   press feedback scale(.97) 160ms, ease-out entrances, keyboard page
+   switches never animate, entrances do not replay on re-render. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-spring:cubic-bezier(.22,1.2,.36,1)}
+.page.active{animation:pageIn .22s var(--ease-out) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.kbd-nav .page.active{animation:none}
+.featurepanel{animation:panelIn .28s var(--ease-out) both}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.dissent-card,.cf-card,.scenario-card{animation:panelIn .24s var(--ease-out) both;
+  transition:transform .18s var(--ease-out),border-color .18s,background .18s}
+.contract-item{transition:transform .16s var(--ease-out),border-color .16s,background .16s}
+.atlas-node{animation:nodeFloat .32s var(--ease-out) both;animation-delay:var(--d,0ms);
+  transition:transform .2s var(--ease-out),border-color .18s,background .18s}
+@keyframes nodeFloat{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.atlas.played .atlas-node,.atlas.played .atlas-edge{animation:none}
+.atlas-edge{animation:panelIn .24s var(--ease-out) both;animation-delay:var(--d,0ms)}
+.atlas-detail{animation:panelIn .22s var(--ease-out) both}
+.art{animation:panelIn .24s var(--ease-out) both}
+.btn{transition:transform .16s var(--ease-out),border-color .16s,background .16s}
+.btn:active{transform:scale(.97)}
+.atlas-node:active{transform:scale(.985)}
+.card,.art,.proofrow,.mstage{transition:transform .18s var(--ease-out),border-color .18s}
+@media(hover:none){
+  .btn:hover,.atlas-node:hover,.dissent-card:hover,.cf-card:hover,.scenario-card:hover,
+  .contract-item:hover,.proofrow:hover,.mstage:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .page.active,.featurepanel,.dissent-card,.cf-card,.scenario-card,.atlas-node,.atlas-edge,.atlas-detail,.art{animation:none!important}
+}
+
+/* Animated nav bars (bottom bar + sidebar + journey stepper).
+   Purpose: state indication + spatial consistency. Transform/opacity
+   only, 180-240ms ease-out, interruptible transitions (not keyframes),
+   hover gated, keyboard switches instant, reduced-motion off. */
+.bottom{background:rgba(16,21,27,.88);backdrop-filter:blur(18px) saturate(1.4);
+  -webkit-backdrop-filter:blur(18px) saturate(1.4)}
+.bottom button,.side nav button{position:relative;isolation:isolate;overflow:hidden;
+  transition:color .18s var(--ease-out),transform .16s var(--ease-out)}
+.bottom button::before,.side nav button::before{content:"";position:absolute;inset:2px;z-index:-1;
+  border-radius:14px;background:linear-gradient(160deg,rgba(199,244,100,.16),rgba(199,244,100,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09);
+  opacity:0;transform:scale(.82) translateY(4px);
+  transition:opacity .2s var(--ease-out),transform .24s var(--ease-spring)}
+.bottom button::after{content:"";position:absolute;left:50%;top:0;width:22px;height:3px;
+  border-radius:0 0 99px 99px;background:var(--lime);
+  transform:translateX(-50%) scaleX(0);transform-origin:center;
+  transition:transform .24s var(--ease-spring)}
+.side nav button::after{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;
+  border-radius:0 99px 99px 0;background:var(--lime);
+  transform:translateY(-50%) scaleY(0);transform-origin:center;
+  transition:transform .24s var(--ease-spring)}
+.bottom button.on,.side nav button.on{background:transparent}
+.bottom button.on::before,.side nav button.on::before{opacity:1;transform:scale(1) translateY(0)}
+.bottom button.on::after{transform:translateX(-50%) scaleX(1)}
+.side nav button.on::after{transform:translateY(-50%) scaleY(1)}
+.bottom button svg,.side nav button svg{transition:transform .24s var(--ease-spring)}
+.bottom button.on svg{transform:translateY(-2px) scale(1.12)}
+.side nav button.on svg{transform:translateX(2px) scale(1.1)}
+.bottom button span,.side nav button span{transition:transform .2s var(--ease-out),opacity .18s}
+.bottom button.on span{transform:translateY(-1px);font-weight:700}
+.bottom button:active,.side nav button:active{transform:scale(.94)}
+.journey span{transition:color .2s var(--ease-out)}
+.journey b{transition:transform .24s var(--ease-spring),background .2s,border-color .2s,color .2s}
+.journey span.current b{transform:scale(1.18);box-shadow:0 6px 18px rgba(199,244,100,.35)}
+.journey span.done b{transform:scale(1.05)}
+.journey i{position:relative;overflow:hidden}
+.journey i::after{content:"";position:absolute;inset:0;background:var(--green);
+  transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease-out)}
+body.kbd-nav .bottom button,body.kbd-nav .bottom button::before,body.kbd-nav .bottom button::after,
+body.kbd-nav .side nav button,body.kbd-nav .side nav button::before,body.kbd-nav .side nav button::after,
+body.kbd-nav .bottom button svg,body.kbd-nav .side nav button svg{transition:none!important}
+@media(hover:hover){
+  .bottom button:hover{color:var(--text)}
+  .bottom button:hover svg{transform:translateY(-2px)}
+  .side nav button:hover svg{transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bottom button,.bottom button::before,.bottom button::after,.bottom button svg,.bottom button span,
+  .side nav button,.side nav button::before,.side nav button::after,.side nav button svg,
+  .journey span,.journey b,.journey i::after{transition:none!important}
+  .bottom button.on svg,.side nav button.on svg,.journey span.current b{transform:none}
+}

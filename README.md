@@ -113,3 +113,29 @@ replay highlights the Atlas nodes stage by stage. Design refresh in the
 same pass: deeper graphite canvas with subtle ambient light, glass top
 bar, 20px radii, pill actions, staggered node entrances and flowing
 connector pulses (all disabled under prefers-reduced-motion).
+
+## More features + modern motion (19 Dec 2026, JarvisAI-ranked)
+JarvisAI ranked the next features by judge impact; the top five shipped:
+**Dissent Ledger** (vetoes, blocked gates and unproven proof states as
+explicit disagreements a human resolves — recorded consensus, not
+correctness), **Claim Contract Compiler** (invariants, non-goals,
+ambiguities and required evidence compiled from the issue; unconfirmed
+items block "ready"; interpretation, maintainer confirmation required),
+**Counterfactual Compare** (candidate vs minimal-scope vs no-change,
+static comparison with no behavioural claim), **Adversarial Scenario
+Matrix** (seeded scenarios carry executed results; live scenarios stay
+UNRUN until a human marks evidence), and **Local Evidence Kit**
+(copy-ready commands, expected evidence files, exact fingerprint and
+contract checklist; run requested externally — the browser did not
+execute repository code). All five write into the pack, bundle, manifest
+and handoff ZIP (LOCAL-EVIDENCE-KIT.md, contract-and-dissent.json).
+
+Animation modernized with the animation skills (animate,
+emil-design-eng, animation-performance): the heavy slab/bolt/slug
+hardware language is retired for spring-eased glass — UI durations
+under 300ms, transform/opacity only, hover gated to hover-capable
+devices, press feedback scale(.97), keyboard page switches never
+animate, entrances do not replay on re-render, reduced-motion off.
+Nav bars animated: bottom bar and sidebar get a springing active pill,
+growing indicator line and lifting icon; the journey stepper's current
+step scales up. Interruptible transitions, not keyframes.

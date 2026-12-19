@@ -3,7 +3,7 @@ const PAGES=[["run","Run"],["pipeline","Pipeline"],["evidence","Evidence"],["led
 const PAGE_ICONS={run:'<path d="M6 4l14 8-14 8z"/>',pipeline:'<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>',evidence:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',ledger:'<path d="M5 4h14v16H5z"/><path d="M9 4v16M12.5 9h3.5M12.5 13h3.5"/>',export:'<path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 15v5h14v-5"/>'};
 const AGENTS=[["Planner","PlanArtifact","Plan"], ["Investigator","EvidenceArtifact","Inspect"],["Implementer","DiffArtifact","Patch"],["Verifier","VerdictArtifact","Verify"],["Reporter","PackArtifact","Report"]];
 const AGENT_ICONS=['<path d="M5 5h14M5 12h9M5 19h6"/><path d="M16.5 15.5l2 2 3.5-4"/>','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>','<path d="M14.5 5.5a4 4 0 0 0-5.2 5L4 15.8V20h4.2l5.3-5.3a4 4 0 0 0 5-5.2l-2.8 2.8-2.4-.6-.6-2.4z"/>','<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>','<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 12h6M9 16h6"/>'];
-let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[],files:{},baseSha:"",patch:null,triage:null,impact:null,ruleScan:null,candidates:[],handoffs:[],excluded:{},similar:null,runKind:"none",treePaths:[],testCommands:[],patchDigest:"",digestAlgo:"",externalResults:null,seededChecks:null,mission:[],missionReplay:-1,fetching:false,atlasSel:"issue",atlasEdge:""};
+let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[],files:{},baseSha:"",patch:null,triage:null,impact:null,ruleScan:null,candidates:[],handoffs:[],excluded:{},similar:null,runKind:"none",treePaths:[],testCommands:[],patchDigest:"",digestAlgo:"",externalResults:null,seededChecks:null,mission:[],missionReplay:-1,fetching:false,atlasSel:"issue",atlasEdge:"",dissent:{},contractConfirmed:{},scenarioMarks:{}};
 const validRepo=r=>typeof r==="string"&&/^[\w.-]+\/[\w.-]+$/.test(r)&&!r.split("/").some(x=>x==="."||x==="..");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markStart(a){state.agentStart[a]=performance.now()}
@@ -430,9 +430,9 @@ async function runLivePipeline(live){
  }
  await wait(600);st[4]="running";rail(st);markStart("Reporter");
  if(candidate){
-  state.pack=`# Patch candidate — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo} @ base ${state.baseSha||"HEAD"}\nProvenance: ${patch.provenance}\n\n## Triage\n${triageMd(state.triage)}\n\n## Rationale\n${patch.rationale}\n\n## Impact preview\n${impactMd(state.impact)}\n\n## Candidate diff\n\`\`\`diff\n${patch.diff}\`\`\`\n\n## Proof summary\n${proofMd()}\n\n## Verification gates\n${gates.map(g=>`- ${g.pass?"PASS":"BLOCKED"} ${g.name} — ${g.detail}`).join("\n")}\n\n## Verify this exact patch\n${verifyMd()}\n\n## Uncertainty\nReproduction and repo tests were NOT executed. This is a candidate, not a proven fix. Confidence ${patch.confidence}%.\n\n## Acceptance criteria\n${criteria.map(c=>"- "+c).join("\n")}\n\n## Evidence index\n${evidenceIndexMd()}\n\n## Agent timings\n${timingsMd()}\n\nPatchCrew never merges — human review required.`;
+  state.pack=`# Patch candidate — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo} @ base ${state.baseSha||"HEAD"}\nProvenance: ${patch.provenance}\n\n## Triage\n${triageMd(state.triage)}\n\n## Rationale\n${patch.rationale}\n\n## Impact preview\n${impactMd(state.impact)}\n\n## Candidate diff\n\`\`\`diff\n${patch.diff}\`\`\`\n\n## Proof summary\n${proofMd()}\n\n## Verification gates\n${gates.map(g=>`- ${g.pass?"PASS":"BLOCKED"} ${g.name} — ${g.detail}`).join("\n")}\n\n## Verify this exact patch\n${verifyMd()}\n\n## Uncertainty\nReproduction and repo tests were NOT executed. This is a candidate, not a proven fix. Confidence ${patch.confidence}%.\n\n## Acceptance criteria\n${criteria.map(c=>"- "+c).join("\n")}\n\n## Claim contract\n${contractMd()}\n\n## Dissent ledger\n${dissentMd()}\n\n## Counterfactual compare (static, no behavioural claim)\n${counterfactualMd()}\n\n## Scenario matrix\n${scenarioMd()}\n\n## Evidence index\n${evidenceIndexMd()}\n\n## Agent timings\n${timingsMd()}\n\nPatchCrew never merges — human review required.`;
  }else{
-  state.pack=`# Triage pack — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo} @ base ${state.baseSha||"HEAD"}\n\n## Triage\n${triageMd(state.triage)}\n\n## Candidate files (live tree, keyword match)\n${candidates.length?candidates.map(c=>"- "+c.path).join("\n"):"- none cited (tree unavailable or no match)"}\n\n## Proof summary\n${proofMd()}\n\n## Verdict\nVETOED by Verifier: ${patch?"the candidate diff did not pass apply/syntax gates":"no supported automatic patch"}, and no reproduction executed, so no fix is claimed.\n\n## Next steps for a human\n1. Reproduce the issue.\n2. Inspect the candidate files above.\n3. Propose a bounded patch and run the repo's tests.\n\n## Acceptance criteria\n${criteria.map(c=>"- "+c).join("\n")}\n\n## Evidence index\n${evidenceIndexMd()}\n\n## Agent timings\n${timingsMd()}\n\nPatchCrew never merges — human review required.`;
+  state.pack=`# Triage pack — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo} @ base ${state.baseSha||"HEAD"}\n\n## Triage\n${triageMd(state.triage)}\n\n## Candidate files (live tree, keyword match)\n${candidates.length?candidates.map(c=>"- "+c.path).join("\n"):"- none cited (tree unavailable or no match)"}\n\n## Proof summary\n${proofMd()}\n\n## Verdict\nVETOED by Verifier: ${patch?"the candidate diff did not pass apply/syntax gates":"no supported automatic patch"}, and no reproduction executed, so no fix is claimed.\n\n## Next steps for a human\n1. Reproduce the issue.\n2. Inspect the candidate files above.\n3. Propose a bounded patch and run the repo's tests.\n\n## Acceptance criteria\n${criteria.map(c=>"- "+c).join("\n")}\n\n## Claim contract\n${contractMd()}\n\n## Dissent ledger\n${dissentMd()}\n\n## Counterfactual compare (static, no behavioural claim)\n${counterfactualMd()}\n\n## Scenario matrix\n${scenarioMd()}\n\n## Evidence index\n${evidenceIndexMd()}\n\n## Agent timings\n${timingsMd()}\n\nPatchCrew never merges — human review required.`;
  }
  $("#pack").textContent=state.pack;renderCompleteness();renderReview();renderReply();
  ev=addEvidence("Claims",candidate?"export:patch-candidate-pack":"export:triage-pack",
@@ -450,7 +450,7 @@ async function runLivePipeline(live){
 
 function unlockRun(){state.running=false;["#runBtn","#seedBtn","#heroSeedBtn","#fetchBtn"].forEach(s=>{const e=$(s);if(e)e.disabled=false})}
 async function runPipeline(){
- if(state.running)return;state.running=true;$("#runBtn").disabled=true;$("#seedBtn").disabled=true;$("#heroSeedBtn").disabled=true;$("#fetchBtn").disabled=true;state.mission=[];state.missionReplay=-1;state.evidence=[];state.ledger=[];state.replay=0;state.timings={};state.agentStart={};state.handoffs=[];state.excluded={};state.similar=null;state.gates=[];state.patch=null;state.baseSha="";state.patchDigest="";state.digestAlgo="";state.externalResults=null;state.seededChecks=null;state.testCommands=[];state.treePaths=[];state.runKind=state.live?(state.live.html_url?"live":"pasted"):"seeded";renderReview();renderReply();renderProof();const bb=$("#basisBody");if(bb){bb.classList.add("hidden");bb.innerHTML=""}$("#artifacts").innerHTML="";renderEvidence();renderLedger();go("pipeline");
+ if(state.running)return;state.running=true;$("#runBtn").disabled=true;$("#seedBtn").disabled=true;$("#heroSeedBtn").disabled=true;$("#fetchBtn").disabled=true;state.mission=[];state.missionReplay=-1;state.evidence=[];state.ledger=[];state.replay=0;state.timings={};state.agentStart={};state.handoffs=[];state.excluded={};state.similar=null;state.dissent={};state.contractConfirmed={};state.scenarioMarks={};state.gates=[];state.patch=null;state.baseSha="";state.patchDigest="";state.digestAlgo="";state.externalResults=null;state.seededChecks=null;state.testCommands=[];state.treePaths=[];state.runKind=state.live?(state.live.html_url?"live":"pasted"):"seeded";renderReview();renderReply();renderProof();const bb=$("#basisBody");if(bb){bb.classList.add("hidden");bb.innerHTML=""}$("#artifacts").innerHTML="";renderEvidence();renderLedger();go("pipeline");
  const live=state.live;
  if(live){try{return await runLivePipeline(live)}catch(e){setVerdict("Vetoed — pipeline error","The live pipeline hit an unexpected error ("+e.message+"). Nothing was claimed; try the seeded demo or re-fetch the issue.","—","error state, no verdict evidence");toast("Pipeline error — nothing claimed")}finally{unlockRun()}return}
  const title="CSV export drops the last row without trailing newline";
@@ -488,7 +488,7 @@ async function runPipeline(){
  artifact("Verifier","VerdictArtifact","Verified — all executed checks pass","Repro fixed and regression cases preserved: "+checks2.filter(r=>r.pass).length+"/"+checks2.length+" checks executed in your browser passed. No external test suite was run.",[ev],91,"CRLF and quoted-newline fields untested; no external suite",gatesHtml([{name:"Reproduction executed",pass:true,detail:"buggy parser ran in browser"},{name:"Diff within caps",pass:true,detail:"1 file, 4 changed lines"},{name:"Checks executed",pass:checks2.every(r=>r.pass),detail:checks2.filter(r=>r.pass).length+"/"+checks2.length+" in-browser checks"},{name:"External test suite",pass:false,detail:"not run — disclosed, not claimed"}]));
  st[3]="pass";st[4]="running";rail(st);markStart("Reporter");await wait(700);
  state.patch={diff:"diff --git a/src/csv.js b/src/csv.js\n--- a/src/csv.js\n+++ b/src/csv.js\n@@ -41,1 +41,3 @@\n-const rows = text.split(\"\\n\").slice(0,-1);\n+const lines = text.split(\"\\n\");\n+if (lines.at(-1)===\"\") lines.pop();\n+const rows = lines;\n",provenance:"seeded demo repair attempt 2",rationale:"Pop only a single trailing empty segment.",confidence:91,applyOk:true,applyErrors:[],syntax:{status:"pass",detail:"seeded JavaScript checks executed in browser"}};state.impact={files:["src/csv.js"],added:3,removed:1,lines:4,symbols:["rows"],tests:[],risk:"low"};await updatePatchDigest();renderProof();renderReview();
- state.pack=`# PR pack — ${title}\n\nSeeded synthetic demo; checks below executed in the browser during this run.\n\n## Plan\nBounded: 1 file, ≤120 lines. Criteria: last row survives; no phantom row; empty middle row preserved.\n\n## Diff\n\`\`\`diff\n${state.patch.diff}\`\`\`\n\n## Verification (executed this run)\nAttempt 1 — VETOED:\n${fmtChecks(checks1)}\n\nAttempt 2:\n${fmtChecks(checks2)}\n\nNo external test suite was run.\n\n## Proof summary\n${proofMd()}\n\n## Uncertainty\nCRLF and quoted-newline fields untested. Confidence 91%.\n\n## Evidence index
+ state.pack=`# PR pack — ${title}\n\nSeeded synthetic demo; checks below executed in the browser during this run.\n\n## Plan\nBounded: 1 file, ≤120 lines. Criteria: last row survives; no phantom row; empty middle row preserved.\n\n## Diff\n\`\`\`diff\n${state.patch.diff}\`\`\`\n\n## Verification (executed this run)\nAttempt 1 — VETOED:\n${fmtChecks(checks1)}\n\nAttempt 2:\n${fmtChecks(checks2)}\n\nNo external test suite was run.\n\n## Proof summary\n${proofMd()}\n\n## Uncertainty\nCRLF and quoted-newline fields untested. Confidence 91%.\n\n## Claim contract\n${contractMd()}\n\n## Dissent ledger\n${dissentMd()}\n\n## Counterfactual compare (static, no behavioural claim)\n${counterfactualMd()}\n\n## Scenario matrix\n${scenarioMd()}\n\n## Evidence index
 ${evidenceIndexMd()}
 
 ## Agent timings
@@ -644,7 +644,7 @@ function downloadBundle(){
  if(!state.pack&&!state.evidence.length){toast("Run the pipeline first — no bundle to download yet");return}
  download("patchcrew-run-bundle.json",JSON.stringify({app:"PatchCrew",version:2,exportedAt:new Date().toISOString(),
   verdict:state.verdict,pack:state.pack,evidence:state.evidence,ledger:state.ledger,gates:state.gates,
-  timings:state.timings,baseSha:state.baseSha,runKind:state.runKind,live:state.live,patch:state.patch,impact:state.impact,triage:state.triage,testCommands:state.testCommands,patchDigest:state.patchDigest,digestAlgo:state.digestAlgo,externalResults:state.externalResults,mission:state.mission,atlas:atlasGraph(),proof:proofRows(),manifest:manifestObject()},null,2),"application/json");
+  timings:state.timings,baseSha:state.baseSha,runKind:state.runKind,live:state.live,patch:state.patch,impact:state.impact,triage:state.triage,testCommands:state.testCommands,patchDigest:state.patchDigest,digestAlgo:state.digestAlgo,externalResults:state.externalResults,mission:state.mission,atlas:atlasGraph(),proof:proofRows(),manifest:manifestObject(),dissent:state.dissent,contractConfirmed:state.contractConfirmed,scenarioMarks:state.scenarioMarks,contract:contractItems(),scenarios:scenarioRows()},null,2),"application/json");
  toast("Run bundle downloaded");
 }
 
@@ -693,6 +693,9 @@ async function importBundle(file){
   state.testCommands=sArr(b.testCommands).slice(0,10).map(c=>({command:sStr(c&&c.command,200),source:sStr(c&&c.source,200),suggestionOnly:true}));
   state.patchDigest=/^[0-9a-f]{8,128}$/i.test(b.patchDigest||"")?b.patchDigest:"";state.digestAlgo=sStr(b.digestAlgo,20);
   state.externalResults=null;state.seededChecks=null;state.excluded={};
+  const cleanMarks=(o,vals)=>{const out={};if(o&&typeof o==="object")Object.entries(o).slice(0,60).forEach(([k,v])=>{if(vals.includes(v))out[sStr(k,80)]=v});return out};
+  state.dissent=cleanMarks(b.dissent,["accepted","needs-fix"]);state.scenarioMarks=cleanMarks(b.scenarioMarks,["pass","fail","unrun"]);
+  state.contractConfirmed={};if(b.contractConfirmed&&typeof b.contractConfirmed==="object")Object.entries(b.contractConfirmed).slice(0,60).forEach(([k,v])=>{if(v===true)state.contractConfirmed[sStr(k,80)]=true});
   $("#pack").textContent=state.pack;renderEvidence();renderLedger();renderCompleteness();renderReview();renderReply();renderBasis();renderProof();
   setVerdict("Imported — "+state.verdict,"Imported from a run bundle — evidence, ledger and mission restored as recorded, not re-executed.","—","imported record; not re-executed");
   go("export");toast("Run bundle imported");
@@ -709,7 +712,7 @@ if($("#bundleDl"))$("#bundleDl").onclick=downloadBundle;
 if($("#bundleFile"))$("#bundleFile").addEventListener("change",e=>{if(e.target.files[0])importBundle(e.target.files[0]);e.target.value=""});
 document.addEventListener("keydown",e=>{
  const t=e.target;if(e.metaKey||e.ctrlKey||e.altKey)return;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
- if(e.key>="1"&&e.key<="5")go(PAGES[+e.key-1][0]);
+ if(e.key>="1"&&e.key<="5"){document.body.classList.add("kbd-nav");go(PAGES[+e.key-1][0]);requestAnimationFrame(()=>document.body.classList.remove("kbd-nav"))}
  else if(e.key==="?")toast("Keys 1–5 switch pages · ? shows this help");
  else if(e.key==="Escape")$("#drawer").classList.add("hidden");
 });
@@ -859,6 +862,7 @@ function renderAtlas(){
  if(gaps)gaps.innerHTML=g.gaps.length?`<b>Gaps kept visible (${g.gaps.length})</b><ul>${g.gaps.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
   :`<b>No gaps in the recorded graph.</b><span>External results, when present, are maintainer-reported.</span>`;
  const det=$("#atlasDetail");if(det)det.innerHTML=atlasDetailHtml(g);
+ const atlasEl=map.closest(".atlas");if(atlasEl&&!atlasEl.classList.contains("played"))setTimeout(()=>atlasEl.classList.add("played"),900);
 }
 document.addEventListener("click",e=>{
  const nb=e.target.closest("[data-atlas-node]");
@@ -931,6 +935,7 @@ function renderProof(){
  const mp=$("#manifestPreview");if(mp)mp.textContent=JSON.stringify(manifestObject(),null,2);
  if(typeof renderMission==="function")renderMission();
  if(typeof renderAtlas==="function")renderAtlas();
+ if(typeof renderNewFeatures==="function")renderNewFeatures();
 }
 async function updatePatchDigest(){
  const text=currentPatchText();
@@ -962,7 +967,7 @@ function manifestObject(){
   issue:state.live?{repo:state.live.repo,number:state.live.number,title:state.live.title,url:state.live.html_url||""}:state.runKind==="seeded"?{repo:"seeded-demo",title:"CSV export drops the last row without trailing newline"}:null,
   baseSha:state.baseSha||null,
   patch:state.patch?{provenance:state.patch.provenance,digest:state.patchDigest||null,digestAlgorithm:state.digestAlgo||null,files:parsed.files,added:parsed.added,removed:parsed.removed,excludedFiles:Object.keys(state.excluded||{}).filter(k=>state.excluded[k])}:null,
-  proof:proofRows(),atlas:atlasGraph(),gates:state.gates,testCommandSuggestions:state.testCommands,externalResults:state.externalResults,
+  proof:proofRows(),atlas:atlasGraph(),dissent:dissentRows(),contract:contractItems(),scenarios:scenarioRows(),gates:state.gates,testCommandSuggestions:state.testCommands,externalResults:state.externalResults,
   honesty:"PatchCrew did not run repository tests or install scripts. External results, when present, are maintainer-reported."};
 }
 function verifyMd(){
@@ -1003,6 +1008,8 @@ async function downloadHandoff(){
  files.push({name:"verification-results-template.json",data:JSON.stringify(resultsTemplate(),null,2)+"\n"});
  files.push({name:"pack.md",data:(state.pack||$("#pack").textContent)+"\n"});
  files.push({name:"atlas.json",data:JSON.stringify(atlasGraph(),null,2)+"\n"});
+ files.push({name:"LOCAL-EVIDENCE-KIT.md",data:evidenceKitMd()});
+ files.push({name:"contract-and-dissent.json",data:JSON.stringify({contract:contractItems(),dissent:dissentRows(),scenarios:scenarioRows(),counterfactual:counterfactualRows()},null,2)+"\n"});
  files.push({name:"evidence.json",data:JSON.stringify(state.evidence,null,2)+"\n"});
  files.push({name:"ledger.json",data:JSON.stringify(state.ledger,null,2)+"\n"});
  const a=document.createElement("a");a.href=URL.createObjectURL(zipStore(files));a.download="patchcrew-verification-handoff.zip";a.click();
@@ -1045,7 +1052,153 @@ if($("#handoffBtn"))$("#handoffBtn").onclick=downloadHandoff;
 if($("#handoffBtn2"))$("#handoffBtn2").onclick=downloadHandoff;
 if($("#resultsFile"))$("#resultsFile").addEventListener("change",e=>{if(e.target.files[0])importResults(e.target.files[0]);e.target.value=""});
 if($("#missionReplayBtn"))$("#missionReplayBtn").onclick=replayMission;
-window.PatchCrewProof={atlasGraph,renderAtlas,proofRows,manifestObject,verifyMd,resultsTemplate,downloadHandoff,recordMission,replayMission,applyDiff,syntaxCheck,checkAllSyntax,parseDiff};
+
+// ---- New features round (JarvisAI-ranked): Dissent Ledger, Claim Contract,
+// Counterfactual Compare, Adversarial Scenario Matrix, Local Evidence Kit.
+// Every row is derived from real run state; human decisions are recorded,
+// never invented. Honesty labels ship with each feature.
+function criteriaList(){
+ const dom=$$("#criteria li").map(li=>li.textContent.trim()).filter(Boolean);
+ if(dom.length)return dom.slice(0,5);
+ if(state.runKind==="seeded")return ["Last row survives with and without trailing newline","Empty final line does not create a phantom row","Empty middle row is preserved"];
+ if(state.live)return extractCriteria(state.live.body);
+ return [];
+}
+function contractItems(){
+ const crit=criteriaList(),missing=(state.triage&&state.triage.missing)||[];
+ const items=[];
+ crit.forEach((c,i)=>items.push({id:"inv-"+i,kind:"Invariant",text:c,source:state.runKind==="seeded"?"seeded acceptance criteria":"compiled from issue text"}));
+ items.push({id:"nongoal-merge",kind:"Non-goal",text:"No auto-merge, no default-branch writes — a human merges",source:"PatchCrew guardrail"});
+ items.push({id:"nongoal-scope",kind:"Non-goal",text:`Patch stays within ${gateConfig().maxFiles} files / ${gateConfig().maxLines} changed lines; protected paths rejected`,source:"verifier gate settings"});
+ missing.forEach((m,i)=>items.push({id:"amb-"+i,kind:"Ambiguity",text:"Missing from report: "+m+" — maintainer confirmation required",source:"triage brief"}));
+ if(state.live&&!state.baseSha&&state.runKind!=="seeded")items.push({id:"amb-base",kind:"Ambiguity",text:"No pinned base snapshot — patch identity cannot be exact yet",source:"source identity proof"});
+ ["Reproduction evidence (before/after)","Repository test results for the exact fingerprint","Human review of the diff"].forEach((t,i)=>{
+  const done=i===0?!!(state.seededChecks||(state.externalResults&&state.externalResults.reproduction&&state.externalResults.reproduction.status==="pass"))
+   :i===1?!!(state.externalResults&&state.externalResults.tests&&state.externalResults.tests.status==="pass"):false;
+  items.push({id:"evreq-"+i,kind:"Required evidence",text:t,source:done?"evidence present in this run":"not yet supplied",satisfied:done});
+ });
+ return items.map(it=>({...it,confirmed:!!state.contractConfirmed[it.id]||!!it.satisfied}));
+}
+function contractMd(){const items=contractItems();if(!items.length)return "not compiled (no issue yet)";
+ return items.map(it=>`- [${it.confirmed?"x":" "}] ${it.kind}: ${it.text} (${it.source})`).join("\n")+"\nInterpretation — maintainer confirmation required."}
+function renderContract(){
+ const el=$("#contractBody");if(!el)return;const items=contractItems();
+ const open=items.filter(i=>!i.confirmed).length;
+ const badge=$("#contractBadge");if(badge)badge.textContent=!criteriaList().length?"Not compiled":open?open+" unconfirmed — not ready":"Contract ready (human-confirmed)";
+ el.innerHTML=criteriaList().length?`<div class="contract-grid">${items.map(it=>`<label class="contract-item ${it.confirmed?"done":""}">
+   <input type="checkbox" data-contract="${esc(it.id)}" ${it.confirmed?"checked":""} ${it.satisfied?"disabled":""}>
+   <span><b>${esc(it.kind)}</b>${esc(it.text)}<small>${esc(it.source)}${it.satisfied?" · satisfied by evidence":""}</small></span></label>`).join("")}</div>`
+  :'<p class="muted">Fetch a live issue, paste issue text, or run the seeded proof — the contract compiles from the real criteria, triage gaps and required evidence.</p>';
+}
+function dissentRows(){
+ const rows=[];
+ (state.handoffs||[]).filter(h=>h.disagree).forEach((h,i)=>rows.push({id:"veto-"+i,between:h.agent+" veto",claim:h.title,evidence:"typed handoff artifact",confidence:"recorded"}));
+ state.gates.filter(g=>!g.pass).forEach((g,i)=>rows.push({id:"gate-"+i,between:"Verifier vs claim",claim:g.name+" is BLOCKED",evidence:g.detail,confidence:"gate-executed"}));
+ proofRows().filter(r=>r.status==="blocked"||r.status==="notrun").forEach((r,i)=>rows.push({id:"proof-"+i,between:"Proof Room vs verdict",claim:r.claim+": "+r.label,evidence:r.detail,confidence:"proof state"}));
+ if(state.triage&&state.triage.missing.length)rows.push({id:"triage",between:"Planner vs issue report",claim:"Report is missing: "+state.triage.missing.join(", "),evidence:"triage readiness: "+state.triage.readiness,confidence:"heuristic, labelled"});
+ if(state.similar&&state.similar.length)rows.push({id:"dup",between:"Planner vs repo history",claim:"Possible duplicates: "+state.similar.map(s=>"#"+s.number).join(", "),evidence:"similar-issue scan (hypothesis)",confidence:"hypothesis"});
+ return rows.slice(0,8).map(r=>({...r,decision:state.dissent[r.id]||""}));
+}
+function dissentMd(){const rows=dissentRows();if(!rows.length)return "No recorded disagreement in this run.";
+ return rows.map(r=>`- ${r.between}: ${r.claim} — evidence: ${r.evidence} — human decision: ${r.decision||"unresolved"}`).join("\n")+"\nRecorded consensus, not correctness."}
+function renderDissent(){
+ const el=$("#dissentList");if(!el)return;const rows=dissentRows();
+ const open=rows.filter(r=>!r.decision).length;
+ const badge=$("#dissentBadge");if(badge)badge.textContent=!state.evidence.length?"No run yet":rows.length?open+" unresolved / "+rows.length:"No disagreement recorded";
+ el.innerHTML=rows.length?rows.map(r=>`<article class="dissent-card ${r.decision?"resolved":""}">
+   <small>${esc(r.between)} · ${esc(r.confidence)}</small><b>${esc(r.claim)}</b><p>${esc(r.evidence)}</p>
+   <div class="actions">
+     <button class="btn mini ${r.decision==="accepted"?"primary":""}" data-dissent="${esc(r.id)}" data-decision="accepted">Accept risk</button>
+     <button class="btn mini ${r.decision==="needs-fix"?"primary":""}" data-dissent="${esc(r.id)}" data-decision="needs-fix">Needs fix</button>
+   </div>${r.decision?`<small class="muted">Human decision recorded: ${esc(r.decision)}</small>`:""}</article>`).join("")
+  :'<p class="muted">Run the pipeline — vetoes, blocked gates and unproven proof states appear here as explicit disagreements for a human to resolve.</p>';
+}
+function counterfactualRows(){
+ const parsed=state.patch?parseDiff(currentPatchText()||state.patch.diff):null;
+ const gatesPass=state.gates.filter(g=>g.pass).length;
+ const rows=[
+  {name:"Candidate as proposed",scope:parsed?parsed.files.length+" file(s), +"+parsed.added+"/-"+parsed.removed:"no candidate",gates:state.gates.length?gatesPass+"/"+state.gates.length+" gates pass":"not run",risk:state.impact?"size risk: "+state.impact.risk+" (heuristic)":"unknown",note:state.patch?state.patch.provenance:"nothing generated yet"},
+  {name:"Minimal scope (included files only)",scope:parsed?parsed.files.filter(f=>!state.excluded[f]).length+" of "+parsed.files.length+" file(s) included":"no candidate",gates:"partial patch is NOT re-verified",risk:"lower blast radius, may be incomplete",note:"per-file human review selection"},
+  {name:"No-change fallback",scope:"0 files, 0 lines",gates:"nothing to verify",risk:"issue stays open; zero regression risk",note:"triage pack + maintainer reply still exportable"},
+ ];
+ return rows;
+}
+function counterfactualMd(){return counterfactualRows().map(r=>`- ${r.name}: ${r.scope}; ${r.gates}; ${r.risk}; ${r.note}`).join("\n")}
+function renderCounterfactual(){
+ const el=$("#counterfactual");if(!el)return;
+ el.innerHTML=counterfactualRows().map((r,i)=>`<article class="cf-card ${i===0&&state.patch?"lead":""}">
+  <small>Variant ${i+1}</small><b>${esc(r.name)}</b>
+  <dl><div><dt>Scope</dt><dd>${esc(r.scope)}</dd></div><div><dt>Gates</dt><dd>${esc(r.gates)}</dd></div>
+  <div><dt>Risk</dt><dd>${esc(r.risk)}</dd></div></dl><p>${esc(r.note)}</p></article>`).join("");
+}
+function scenarioRows(){
+ const rows=[];
+ if(state.seededChecks)state.seededChecks.forEach((c,i)=>rows.push({id:"seed-"+i,kind:"Executed (seeded)",name:c.name,expected:JSON.stringify(c.expected),status:c.pass?"pass":"fail",source:"ran in this browser"}));
+ criteriaList().forEach((c,i)=>rows.push({id:"crit-"+i,kind:"Acceptance",name:c,expected:"criterion holds after patch",status:state.scenarioMarks["crit-"+i]||"unrun",source:"compiled contract"}));
+ [["edge-empty","Edge: empty / missing input does not crash or silently pass"],
+  ["edge-repeat","Regression: unrelated behaviour in touched files unchanged"],
+  ["edge-repro","Reproduction: issue fails before patch, passes after"]].forEach(([id,name])=>
+  rows.push({id,kind:"Adversarial",name,expected:"evidence recorded by a human",status:state.scenarioMarks[id]||"unrun",source:"manual evidence required"}));
+ return rows.slice(0,8);
+}
+function scenarioMd(){return scenarioRows().map(r=>`- ${r.status.toUpperCase()} [${r.kind}] ${r.name} — expected: ${r.expected} (${r.source})`).join("\n")}
+function renderScenarios(){
+ const el=$("#scenarioList");if(!el)return;const rows=scenarioRows();
+ const badge=$("#scenarioBadge");if(badge)badge.textContent=rows.filter(r=>r.status==="pass").length+" pass · "+rows.filter(r=>r.status==="fail").length+" fail · "+rows.filter(r=>r.status==="unrun").length+" unrun";
+ el.innerHTML=rows.map(r=>`<article class="scenario-card ${r.status}">
+   <small>${esc(r.kind)} · ${esc(r.source)}</small><b>${esc(r.name)}</b><p>Expected: ${esc(r.expected)}</p>
+   <div class="actions">${["pass","fail","unrun"].map(s=>`<button class="btn mini ${r.status===s?"primary":""}" data-scenario="${esc(r.id)}" data-mark="${s}" ${r.kind.startsWith("Executed")?"disabled":""}>${s.toUpperCase()}</button>`).join("")}</div>
+  </article>`).join("");
+}
+function evidenceKitMd(){
+ const cmds=state.testCommands.length?state.testCommands.map(c=>c.command+"  # suggested from "+c.source+" — inspect before running").join("\n")
+  :"# No reliable test command identified from repo config — use the project's documented command. Do not assume npm test.";
+ return `# Local Evidence Kit — ${candidateIdentity()}
+
+> Run requested externally. PatchCrew did not execute repository code.
+> Safety: tests/install scripts run repository-controlled code. Review first; disposable environment, no secrets.
+
+## Exact identity
+- Repository: ${state.live?state.live.repo:state.runKind==="seeded"?"seeded-demo":"not recorded"}
+- Pinned base SHA: ${state.baseSha||"not pinned / seeded demo"}
+- Patch fingerprint: ${state.digestAlgo||"not generated"} ${state.patchDigest||""}
+- Verdict at export: ${state.verdict}
+
+## Commands (copy-ready, inspect before running)
+\`\`\`bash
+${state.baseSha?"git checkout "+state.baseSha+"\n":""}git apply --check candidate.patch
+git checkout -b patchcrew/verify && git apply candidate.patch && git diff
+${cmds}
+\`\`\`
+
+## Expected evidence files
+- verification-results-template.json (filled, same repo/base/fingerprint)
+- reproduction notes: outcome before and after the patch
+- test output summary with exit code
+
+## Claim contract checklist
+${contractMd()}
+
+## Scenario matrix to execute
+${scenarioMd()}
+
+## Dissent still open
+${dissentMd()}
+`;
+}
+function renderKit(){const el=$("#kitPreview");if(el)el.textContent=(state.pack||state.patch||state.evidence.length)?evidenceKitMd():"Run the pipeline — the kit is generated from the exact candidate, its fingerprint and the discovered test commands."}
+function renderNewFeatures(){renderDissent();renderContract();renderCounterfactual();renderScenarios();renderKit()}
+document.addEventListener("click",e=>{
+ const d=e.target.closest("[data-dissent]");if(d){state.dissent[d.dataset.dissent]=d.dataset.decision;renderDissent();toast("Dissent decision recorded: "+d.dataset.decision);return}
+ const s=e.target.closest("[data-scenario]");if(s&&!s.disabled){state.scenarioMarks[s.dataset.scenario]=s.dataset.mark;renderScenarios();toast("Scenario marked "+s.dataset.mark.toUpperCase()+" (human-recorded)");return}
+});
+document.addEventListener("change",e=>{
+ const c=e.target.closest("[data-contract]");if(c){state.contractConfirmed[c.dataset.contract]=c.checked;renderContract();toast(c.checked?"Contract item confirmed by human":"Contract item unconfirmed")}
+});
+if($("#kitBtn"))$("#kitBtn").onclick=()=>{if(!state.pack&&!state.patch){toast("Run the pipeline first — no evidence kit yet");return}download("patchcrew-local-evidence-kit.md",evidenceKitMd(),"text/markdown");toast("Local evidence kit downloaded")};
+if($("#kitCopyBtn"))$("#kitCopyBtn").onclick=()=>copyText(evidenceKitMd(),"Evidence kit copied");
+
+window.PatchCrewProof={atlasGraph,renderAtlas,proofRows,manifestObject,verifyMd,resultsTemplate,downloadHandoff,recordMission,replayMission,applyDiff,syntaxCheck,checkAllSyntax,parseDiff,dissentRows,contractItems,scenarioRows,counterfactualRows,evidenceKitMd};
 renderProof();
 
 renderSavedRuns();if(location.hash)go(location.hash.slice(1));
