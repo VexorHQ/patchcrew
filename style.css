@@ -1232,3 +1232,30 @@ body.kbd-nav .page.active>*,body.kbd-nav .card,body.kbd-nav .art{animation:none!
 }
 .page.active>.card,.page.active>.featurepanel,.page.active>.mission,.page.active>.atlas,
 .page.active>.verdict,.page.active>.candidatebar,.page.active>.proofdeck{animation-name:gvCard}
+
+/* ============================================================
+   Bugfix pass 19 Dec 2026 (desktop + mobile audit, 320–1440px)
+   - long mode badge overflowed the viewport on phones (nowrap)
+   - evidence filter chips hid "Claims" off-screen (h-scroll)
+   - Atlas connector labels broke mid-word on desktop
+   - tap targets under 44px (basis link, chips, check rows)
+   - stagger delay grew unbounded, late cards stayed invisible
+   ============================================================ */
+.badge{white-space:normal;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.filters{flex-wrap:wrap;overflow-x:visible}
+.chip{min-height:44px}
+.linkbtn{min-height:44px;display:inline-flex;align-items:center}
+.checkrow{min-height:44px;padding:6px 0}
+.page.active>*{animation-delay:calc(min(var(--i,0),8)*var(--gv-stagger))}
+.card,.featurepanel,.mission,.atlas,.verdict,.candidatebar,.proofdeck,
+.dissent-card,.cf-card,.scenario-card,.contract-item,.art,.handoff{
+  animation-delay:calc(min(var(--i,0),8)*var(--gv-stagger))}
+.evrow,.ledrow,.proofrow,.gate,.reviewrow,.rail .node,.mstage,.chip,.evlink,.atlas-chip{
+  animation-delay:calc(min(var(--i,0),8)*var(--gv-stagger))}
+.proofrow strong{animation-delay:calc(min(var(--i,0),8)*var(--gv-stagger) + 130ms)}
+@media(min-width:900px){
+  .atlas-map{grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr) 78px minmax(0,1fr) 78px minmax(0,1fr) 78px minmax(0,1fr)}
+  .atlas-edge{width:78px;font-size:8px;letter-spacing:.02em;word-break:keep-all;overflow-wrap:normal}
+  .atlas-node{min-height:158px}
+}
+@media(min-width:900px){.atlas-edge>span:last-child{max-width:76px;word-break:keep-all}}

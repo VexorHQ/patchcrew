@@ -507,7 +507,8 @@ PatchCrew never merges — human review required.`;
  recordMission("handoff","pass","PR pack + exact-candidate handoff ready for human review");
  saveRun(title);unlockRun();toast("Verified — PR pack ready");
 }
-$("#runBtn").onclick=()=>{const t=$("#issueText").value.trim();$("#injectWarn").classList.toggle("hidden",!/ignore (all|previous)|system prompt|you are now/i.test(t));
+$("#runBtn").onclick=()=>{const t=$("#issueText").value.trim();
+ if(!t&&!state.live){$("#urlErr").textContent="Fetch a live GitHub issue, paste issue text, or run the seeded demo — Run pipeline needs an issue first.";toast("No issue yet — fetch, paste, or run seeded");$("#issueUrl").focus();return}$("#injectWarn").classList.toggle("hidden",!/ignore (all|previous)|system prompt|you are now/i.test(t));
  if(t&&(!state.live||!state.live.html_url)){state.live={title:t.split("\n")[0].slice(0,140),repo:"pasted-text",number:"—",body:t.slice(0,4000),html_url:""};setMode("Pasted text — no repo")}
  if(!t&&state.live&&!state.live.html_url)state.live=null;
  runPipeline()};

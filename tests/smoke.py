@@ -255,6 +255,18 @@ with sync_playwright() as pw:
     check("nav sliding pill moves between tabs", pill0!=navanim["transform"] and navanim["opacity"]=="1"
           and "transform" in navanim["transition"] and navanim["aligned"] and navanim["svgTransform"]!="none")
     pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(600)
+    # ---- bugfix regressions (desktop+mobile audit) ----
+    pg.goto(URL); pg.wait_for_timeout(400)
+    pg.click("#runBtn"); pg.wait_for_timeout(600)
+    check("empty run does not silently seed", "needs an issue first" in pg.inner_text("#urlErr") and not pg.locator("#runBtn").is_disabled())
+    pg.set_viewport_size({"width":320,"height":568}); pg.wait_for_timeout(400)
+    check("mode badge fits 320px", pg.evaluate("(()=>{const e=document.querySelector('#modeBadge');const r=e.getBoundingClientRect();return r.right<=320&&r.left>=0})()"))
+    pg.click("#bottomNav [data-go='evidence']"); pg.wait_for_timeout(600)
+    check("filter chips all visible 320px", pg.evaluate("[...document.querySelectorAll('.filters .chip')].every(c=>{const r=c.getBoundingClientRect();return r.right<=321&&r.height>=44})"))
+    pg.set_viewport_size({"width":1280,"height":800})
+    pg.click("#nav [data-go='run']"); pg.wait_for_timeout(800)
+    check("atlas connector labels not mid-word", pg.evaluate("[...document.querySelectorAll('.atlas-edge')].every(e=>e.scrollWidth<=e.clientWidth+2)"))
+    pg.set_viewport_size({"width":390,"height":844}); pg.wait_for_timeout(300)
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)
