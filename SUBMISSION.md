@@ -25,10 +25,14 @@ the export includes the veto history — reviewers see what was rejected.
 
 ## Utility (25%)
 Seeded demo executes real repro/checks in the browser (veto, repair,
-verified). Live mode fetches a real issue, repo tree, candidate file
-contents with file:line citations, and recent commits touching the
-top candidate; a human may paste a candidate diff for bound-checking
-(<=3 files, <=120 lines). Saved runs persist locally; ledger replays.
+verified). Live mode fetches a real issue, pins the base SHA, reads the
+repo tree and candidate files with file:line citations, scans similar
+issues, and auto-generates a candidate patch with 12 deterministic
+rules or the user's own model key (memory only). The Proof Room shows
+six independent proof states; a verification handoff ZIP carries the
+exact candidate.patch, SHA-256 fingerprint manifest, VERIFY.md,
+results template, pack, evidence and ledger. Matching maintainer
+results can be imported back, labelled externally reported.
 
 ## Demo (15%)
 Live: https://vexorhq.github.io/patchcrew/
@@ -36,7 +40,9 @@ Repo: https://github.com/VexorHQ/patchcrew
 Video walkthrough: pending owner ACC (script in VIDEO-SCRIPT.md).
 
 ## Honesty
-Deterministic mode has no model: live mode proposes no diff and runs
-no repo tests, so the Verifier vetoes fix claims and exports a
-labelled triage pack. Seeded demo is synthetic and labelled; its
-checks genuinely execute in the browser. No external suite claimed.
+Live candidates are labelled "not validated": PatchCrew runs no repo
+tests or install scripts, so reproduction and repository tests remain
+visibly unproven until a maintainer runs the handoff and imports
+matching results. Seeded demo is synthetic and labelled; its checks
+genuinely execute in the browser. No external suite is claimed as
+PatchCrew-executed.

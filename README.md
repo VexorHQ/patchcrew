@@ -25,7 +25,7 @@ Because browser mode executes no reproduction and runs no repo tests,
 a passing diff is labelled **"Patch candidate — not validated"**, never
 a proven fix; if no rule matches and no model key is supplied, the
 Verifier vetoes and exports a labelled triage pack instead of
-inventing a patch. Evidence is typed (EV-ids,
+inventing a patch. The Proof Room shows six independent proof states (source identity, apply, policy, syntax, behaviour, repository tests) so a syntax pass never masquerades as a proven fix. A one-click verification handoff ZIP contains the exact candidate.patch, SHA-256 patch fingerprint manifest, VERIFY.md with disposable-environment safety steps, a results template, pack, evidence and ledger; matching maintainer-reported results can be imported back and are labelled external, never as PatchCrew-executed. Test commands are suggested only when discovered from repository configuration at the pinned base. Evidence is typed (EV-ids,
 fact vs hypothesis); saved runs persist locally; issue text is
 HTML-escaped and treated as untrusted data.
 Supporting features: issue triage brief (labels, readiness, missing

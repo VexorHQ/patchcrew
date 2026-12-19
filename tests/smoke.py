@@ -1,5 +1,5 @@
 """Headless smoke: seeded run, live-triage with mocked GitHub API, XSS guard, overflow."""
-import json, pathlib, sys
+import io, json, pathlib, sys, zipfile
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     pg = b.new_page(viewport={"width":390,"height":844})
     errors=[]; pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.goto(URL)
+    check("proof room visible", "Verify this exact patch" in pg.inner_text(".proofdeck") and pg.locator(".proofrow").count() == 6)
     # seeded run
     pg.click("#seedBtn"); pg.wait_for_timeout(7000)
     check("seeded verdict verified", "Verified" in pg.inner_text("#verdictTitle"))
@@ -84,6 +85,20 @@ with sync_playwright() as pw:
     check("maintainer reply honest", "not claiming this fixes it" in pg.inner_text("#replyText"))
     pg.click("#driftBtn"); pg.wait_for_timeout(600)
     check("base drift current", "Base still current" in pg.inner_text("#driftOut"))
+    check("proof matrix candidate states", "APPLIES" in pg.inner_text("#proofMatrix") and "NOT RUN BY PATCHCREW" in pg.inner_text("#proofMatrix"))
+    check("candidate fingerprint shown", "sha256" in pg.inner_text("#candidateDigest"))
+    with pg.expect_download() as dl:
+        pg.click("#handoffBtn")
+    handoff_path = "/tmp/patchcrew-handoff-test.zip"; dl.value.save_as(handoff_path)
+    with zipfile.ZipFile(handoff_path) as z:
+        names = set(z.namelist()); manifest = json.loads(z.read("manifest.json")); verify = z.read("VERIFY.md").decode()
+    check("handoff zip exact candidate", {"candidate.patch","manifest.json","VERIFY.md","verification-results-template.json","pack.md","evidence.json","ledger.json"} <= names)
+    check("handoff manifest identity", manifest["baseSha"].startswith("abcdef") and len(manifest["patch"]["digest"]) == 64 and "disposable environment" in verify)
+    results = {"schema":"patchcrew.verification-results/v1","repository":"acme/csv","baseSha":manifest["baseSha"],"patchDigest":manifest["patch"]["digest"],"digestAlgorithm":"sha256","reproduction":{"status":"pass","command":"node repro.js","detail":"failed before, passed after"},"tests":{"status":"pass","command":"npm test","exitCode":0,"detail":"42 passed"},"environment":"disposable CI","verifiedBy":"maintainer","verifiedAt":"2026-12-19T18:45:00+07:00"}
+    pg.click("#bottomNav [data-go='export']")
+    pg.set_input_files("#resultsFile", {"name":"results.json","mimeType":"application/json","buffer":json.dumps(results).encode()})
+    pg.wait_for_timeout(500)
+    check("external results imported honestly", "Externally reported" in pg.inner_text("#verdictTitle") and "EXTERNALLY REPORTED PASS" in pg.inner_text("#proofMatrix"))
     pg.click("#bottomNav [data-go='ledger']")
     bundle = json.dumps({"app":"PatchCrew","version":1,"verdict":"Vetoed - imported","pack":"# Triage pack - imported","evidence":[],"ledger":[],"gates":[],"timings":{},"baseSha":""})
     pg.set_input_files("#bundleFile", {"name":"bundle.json","mimeType":"application/json","buffer":bundle.encode()})
