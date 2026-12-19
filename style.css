@@ -164,3 +164,16 @@ pre{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.55;overfl
 .cmp th,.cmp td{border:1px solid #22303C;padding:8px;text-align:left;overflow-wrap:anywhere}
 .cmp th{color:#9FB0BC}
 #rateOut{font-size:12.5px}
+
+.basisrow{grid-column:1/-1;margin-top:10px}
+.basisbtn{min-height:44px;font-size:13px;padding:8px 13px}
+#basisBody{margin-top:9px;font-size:13px}
+.handoff{margin:2px 0 2px 22px;padding:7px 11px;border-left:2px dashed #3a4d22;color:#9FB0BC;font-size:12.5px}
+.handoff.disagree{border-left-color:#E5484D;color:#FFC9C9}
+.supportcard{order:4}
+.filebtn{justify-content:center;cursor:pointer;margin:0}
+.reviewrow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #22303C;font-size:13.5px;color:#D5DEE5;cursor:pointer}
+.reviewrow:last-child{border-bottom:0}
+.reviewrow input{width:22px;height:22px;min-height:22px;flex:none;accent-color:#B7E332}
+.reviewrow code{font-family:"IBM Plex Mono",monospace;font-size:12px;overflow-wrap:anywhere}
+#playBtns .chip{min-height:44px}

@@ -37,7 +37,14 @@ citation requirements — protected paths can never be relaxed),
 pack completeness check (missing sections and unsupported claims
 flagged before sharing), saved-run comparison, evidence search,
 share links (?issue=…), GitHub API quota check, and .patch download
-with a copyable git-apply command.
+with a copyable git-apply command. More supporting features:
+"try to break the verifier" playground (synthetic fixtures through the
+actual verifier functions), claim-to-evidence-to-ledger basis tracing,
+agent handoff/disagreement cards, per-file human review inclusion for
+the .patch download, base-drift check against the pinned SHA,
+maintainer reply draft that never overclaims, portable run-bundle
+JSON export/import, similar/duplicate issue scan, 12 deterministic
+rules, and keyboard shortcuts (1-5 switch pages).
 The seeded demo is a synthetic CSV issue whose repro and checks actually
 execute in the browser during the run; evidence text is generated from
 those executions. No external test suite is claimed.
