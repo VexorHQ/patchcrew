@@ -28,8 +28,36 @@ with sync_playwright() as pw:
     check("xss not executed", pg.evaluate("window.__xss||0") == 0)
     check("no injected img", pg.locator("#artifacts img").count() == 0)
     check("live veto honest", "Vetoed" in pg.inner_text("#verdictTitle"))
-    check("diff gate pass shown", "Diff supplied within caps" in pg.inner_text("#artifacts"))
+    check("diff gate shown", "Diff within caps" in pg.inner_text("#artifacts"))
     check("criteria extracted", "must not execute" in pg.inner_text("#criteria"))
+    # live auto-patch: mocked GitHub API, real rule engine generates diff
+    def gh(route):
+        u=route.request.url
+        if "/issues/7" in u:
+            route.fulfill(json={"title":"CSV parser drops last row without trailing newline","body":"The export drops the last row.\n- [ ] last row survives","html_url":"https://github.com/acme/csv/issues/7"})
+        elif u.endswith("/repos/acme/csv"):
+            route.fulfill(json={"default_branch":"main"})
+        elif "/commits/main" in u:
+            route.fulfill(json={"sha":"abcdef1234567890"})
+        elif "/git/trees/" in u:
+            route.fulfill(json={"tree":[{"type":"blob","path":"src/csv.js"},{"type":"blob","path":"README.md"}]})
+        elif "/contents/src/csv.js" in u:
+            route.fulfill(content_type="text/plain",body="export function parseCsv(text) {\n  const rows = text.split(\"\\n\").slice(0, -1);\n  return rows;\n}\n")
+        elif "/commits?" in u:
+            route.fulfill(json=[])
+        else:
+            route.fulfill(status=404,json={})
+    pg.route("https://api.github.com/**", gh)
+    pg.goto(URL)
+    pg.fill("#issueUrl","https://github.com/acme/csv/issues/7")
+    pg.click("#fetchBtn"); pg.wait_for_timeout(800)
+    pg.click("#runBtn"); pg.wait_for_timeout(6000)
+    check("auto-patch verdict candidate", "Patch candidate" in pg.inner_text("#verdictTitle"))
+    check("auto-patch provenance rule", "deterministic rule" in pg.inner_text("#artifacts"))
+    check("auto-patch diff generated", "rowsLines.pop()" in pg.inner_text("#artifacts"))
+    check("diff applies gate pass", "Diff applies (exact context)" in pg.inner_text("#artifacts"))
+    check("pack has candidate diff", "rowsLines" in pg.inner_text("#pack") and "base abcdef" in pg.inner_text("#pack"))
+    check("not claimed fixed", "not a proven fix" in pg.inner_text("#pack"))
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)

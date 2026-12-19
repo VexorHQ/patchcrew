@@ -147,3 +147,9 @@ pre{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.55;overfl
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :focus-visible{outline:2px solid #B7E332;outline-offset:2px}
+
+.checkrow{display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer;color:#D5DEE5;font-size:13.5px}
+.checkrow input{width:22px;height:22px;min-height:22px;flex:none;accent-color:#B7E332;margin-top:1px}
+.modelbox{border:1px solid #22303C;border-radius:11px;padding:11px 12px;margin-top:12px;background:#0d1319}
+.modelbox summary{cursor:pointer;font-weight:700;font-size:13.5px;color:#9fd0ff;min-height:32px}
+.modelbox .muted{font-size:12.5px}
