@@ -34,7 +34,7 @@ with sync_playwright() as pw:
     def gh(route):
         u=route.request.url
         if "/issues/7" in u:
-            route.fulfill(json={"title":"CSV parser drops last row without trailing newline","body":"The export drops the last row.\n- [ ] last row survives","html_url":"https://github.com/acme/csv/issues/7"})
+            route.fulfill(json={"title":"CSV parser drops last row without trailing newline","body":"The export drops the last row.\n- [ ] last row survives","html_url":"https://github.com/acme/csv/issues/7","labels":[{"name":"bug"}],"state":"open","user":{"login":"acme-dev"},"comments":2})
         elif u.endswith("/repos/acme/csv"):
             route.fulfill(json={"default_branch":"main"})
         elif "/commits/main" in u:
@@ -58,6 +58,24 @@ with sync_playwright() as pw:
     check("diff applies gate pass", "Diff applies (exact context)" in pg.inner_text("#artifacts"))
     check("pack has candidate diff", "rowsLines" in pg.inner_text("#pack") and "base abcdef" in pg.inner_text("#pack"))
     check("not claimed fixed", "not a proven fix" in pg.inner_text("#pack"))
+    # supporting features
+    check("triage brief shown", "readiness" in pg.inner_text("#triageBody"))
+    check("impact preview shown", "Patch impact preview" in pg.inner_text("#artifacts"))
+    check("rule transparency matched", "MATCHED" in pg.inner_text("#rulesList"))
+    check("pack completeness ok", pg.locator("#completeList .gate.pass").count() >= 6)
+    check("pack has triage+impact", "## Triage" in pg.inner_text("#pack") and "## Impact preview" in pg.inner_text("#pack"))
+    pg.click("#bottomNav [data-go='ledger']"); pg.click("#compareBtn"); pg.wait_for_timeout(300)
+    check("compare runs table", "Gates passed" in pg.inner_text("#compareOut"))
+    pg.click("#bottomNav [data-go='evidence']"); pg.fill("#evSearch","auto-patch"); pg.wait_for_timeout(300)
+    check("evidence search filters", "auto-patch" in pg.inner_text("#evList"))
+    # gate config: tighten max lines -> candidate must be vetoed by caps
+    pg.click("#bottomNav [data-go='run']"); pg.evaluate("document.querySelectorAll('details')[1].open=true")
+    pg.fill("#gateMaxLines","10"); pg.dispatch_event("#gateMaxLines","change")
+    check("gate config persisted", "10" in pg.evaluate("localStorage.getItem('patchcrew-gates')||''"))
+    pg.fill("#gateMaxLines","120"); pg.dispatch_event("#gateMaxLines","change")
+    # share link prefill
+    pg.goto(URL + "?issue=" + "https%3A%2F%2Fgithub.com%2Facme%2Fcsv%2Fissues%2F7")
+    check("share link prefills issue", "acme/csv/issues/7" in pg.input_value("#issueUrl"))
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)

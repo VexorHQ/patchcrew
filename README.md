@@ -28,6 +28,16 @@ Verifier vetoes and exports a labelled triage pack instead of
 inventing a patch. Evidence is typed (EV-ids,
 fact vs hypothesis); saved runs persist locally; issue text is
 HTML-escaped and treated as untrusted data.
+Supporting features: issue triage brief (labels, readiness, missing
+report detail), patch impact preview (files, +/- lines, symbols,
+nearby tests, size-risk heuristic), rule transparency panel (every
+deterministic rule shows matched / keywords-only / absent after a
+run), configurable verifier gates (max files/lines, syntax and
+citation requirements — protected paths can never be relaxed),
+pack completeness check (missing sections and unsupported claims
+flagged before sharing), saved-run comparison, evidence search,
+share links (?issue=…), GitHub API quota check, and .patch download
+with a copyable git-apply command.
 The seeded demo is a synthetic CSV issue whose repro and checks actually
 execute in the browser during the run; evidence text is generated from
 those executions. No external test suite is claimed.
