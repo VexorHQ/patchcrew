@@ -1,56 +1,304 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PatchCrew — Verify this exact patch</title><meta name="description" content="Five agents turn a GitHub issue into an evidence-gated patch candidate and an exact verification handoff."><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PatchCrew — Verify this exact patch</title>
+<meta name="description" content="Five agents turn a GitHub issue into an evidence-gated patch candidate and an exact verification handoff.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
 <body>
-<aside class="side"><div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 20h7l4-9 6 18 4-9h7" stroke="#B7E332" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="6" cy="20" r="3" fill="#B7E332"/><circle cx="34" cy="20" r="3" fill="#3FB97C"/></svg><div><b>PatchCrew</b><span>evidence-gated patches</span></div></div>
-<nav id="nav"></nav><div class="sidefoot"><span class="badge" id="modeBadge">Seeded demo</span><span class="badge dim">Auto-patch: rules + optional model</span><p>GitHub public API · no key needed<br>Human merges. Never auto-merge.</p></div></aside>
-<header class="top"><span class="brand"><svg width="24" height="24" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 20h7l4-9 6 18 4-9h7" stroke="#B7E332" stroke-width="3.4" stroke-dasharray="4 3" stroke-linecap="round"/><circle cx="6" cy="20" r="3.2" fill="#B7E332"/><circle cx="34" cy="20" r="3.2" fill="#3FB97C"/></svg>PatchCrew</span><span class="pill" id="topPill">Pending</span><span class="badge" id="topMode">Seeded demo</span></header>
+
+<aside class="side">
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" stroke="#303A44"/><path d="M9 20h6l3.5-8 5 16 3.5-8h4" stroke="#C7F464" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><b>PatchCrew</b><span>Change control</span></div>
+  </div>
+  <nav id="nav" aria-label="Primary"></nav>
+  <div class="sidefoot">
+    <span class="badge" id="modeBadge">Seeded demo</span>
+    <p>GitHub public API · no key needed<br>Human merges. Never auto-merge.</p>
+  </div>
+</aside>
+
+<header class="top">
+  <span class="brand">
+    <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="9" stroke="#303A44"/><path d="M9 20h6l3.5-8 5 16 3.5-8h4" stroke="#C7F464" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    PatchCrew
+  </span>
+  <span class="pill" id="topPill">Pending</span>
+  <span class="badge dim" id="topMode">Seeded demo</span>
+</header>
+
 <main>
-<section class="proofdeck" aria-label="Exact patch proof summary">
-<div class="proofhead"><div><small class="kicker">PATCHCREW PROOF ROOM</small><h1>Verify this exact patch.</h1><p>Five agents produce the candidate. Independent proof states show what is established, what is blocked, and what a maintainer must still run.</p></div><div class="proofactions"><button class="btn primary" id="heroSeedBtn">Run seeded proof</button><button class="btn ghost" id="heroLiveBtn">Use a live issue</button></div></div>
-<div class="journey" aria-label="Judge journey"><span data-journey="issue"><b>1</b>Issue</span><i></i><span data-journey="inspect"><b>2</b>Inspect</span><i></i><span data-journey="patch"><b>3</b>Patch</span><i></i><span data-journey="verify"><b>4</b>Verify</span><i></i><span data-journey="handoff"><b>5</b>Handoff</span></div>
-<div class="verdict" id="verdict" aria-live="polite"><div><small class="kicker">VERDICT</small><h2 id="verdictTitle">Pending — run the pipeline</h2><p id="verdictSub">Every claim needs evidence. The Verifier can veto.</p></div><div class="conf"><b id="confVal">—</b><span>confidence</span></div><small class="unc" id="uncVal">shown with every claim</small><div class="basisrow"><button class="btn ghost basisbtn" id="basisBtn">Show basis — claim → evidence → ledger</button><div id="basisBody" class="hidden"></div></div></div>
-<div class="candidatebar"><div><span>Candidate identity</span><b id="candidateIdentity">No candidate yet</b></div><div><span>Base snapshot</span><code id="candidateBase">not pinned</code></div><div><span>Patch fingerprint</span><code id="candidateDigest">not generated</code></div><div><span>Changed files</span><b id="candidateFiles">—</b></div></div>
-<div class="proofmatrix" id="proofMatrix" aria-label="Independent proof states"></div>
-<div class="unproven"><b>What remains unproven</b><p id="unprovenText">Run the seeded proof or a live issue. Missing evidence will stay “not run” or “blocked” — never a pass.</p><button class="btn primary" id="handoffBtn">Download verification handoff</button></div>
+
+<!-- ================= RUN : decision + intake ================= -->
+<section class="page active" data-page="run">
+  <header class="pagehead">
+    <small class="eyebrow">Run</small>
+    <h1>Verify this exact patch.</h1>
+    <p>Five agents produce a candidate from a GitHub issue. The Verifier can veto. A human decides.</p>
+  </header>
+
+  <div class="journey" aria-label="Run journey">
+    <span data-journey="issue"><b>1</b>Issue</span><i></i>
+    <span data-journey="inspect"><b>2</b>Inspect</span><i></i>
+    <span data-journey="patch"><b>3</b>Patch</span><i></i>
+    <span data-journey="verify"><b>4</b>Verify</span><i></i>
+    <span data-journey="handoff"><b>5</b>Handoff</span>
+  </div>
+
+  <div class="verdict" id="verdict" aria-live="polite">
+    <div class="verdict-main">
+      <small class="eyebrow">Verdict</small>
+      <h2 id="verdictTitle">Pending — run the pipeline</h2>
+      <p id="verdictSub">Every claim needs evidence. The Verifier can veto.</p>
+    </div>
+    <div class="conf"><b id="confVal">—</b><span>confidence</span></div>
+    <div class="verdict-foot">
+      <small class="unc" id="uncVal">shown with every claim</small>
+      <button class="linkbtn" id="basisBtn">Show basis — claim → evidence → ledger</button>
+      <div id="basisBody" class="hidden"></div>
+    </div>
+  </div>
+
+  <dl class="candidatebar" aria-label="Candidate identity">
+    <div><dt>Candidate</dt><dd id="candidateIdentity">No candidate yet</dd></div>
+    <div><dt>Base snapshot</dt><dd><code id="candidateBase">not pinned</code></dd></div>
+    <div><dt>Patch fingerprint</dt><dd><code id="candidateDigest">not generated</code></dd></div>
+    <div><dt>Changed files</dt><dd id="candidateFiles">—</dd></div>
+  </dl>
+
+  <div class="actions heroactions">
+    <button class="btn primary" id="heroSeedBtn">Run seeded proof</button>
+    <button class="btn" id="heroLiveBtn">Use a live issue</button>
+  </div>
+
+  <h2 class="sectiontitle">Start with an exact issue</h2>
+  <p class="pageintro">Live mode pins the repository snapshot before inspection. Seeded mode executes its checks in this browser and is labelled synthetic.</p>
+
+  <div class="card">
+    <label for="issueUrl">Public GitHub issue URL</label>
+    <div class="row urlrow">
+      <input id="issueUrl" placeholder="github.com/owner/repo/issues/123" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="btn" id="fetchBtn">Fetch live</button>
+    </div>
+    <p class="err" id="urlErr" role="alert" aria-live="assertive"></p>
+
+    <label for="issueText">…or paste issue text (treated as untrusted data)</label>
+    <textarea id="issueText" rows="4" placeholder="Paste the issue title and body here"></textarea>
+
+    <label class="checkrow"><input type="checkbox" id="autoPatch" checked>
+      <span><b>Auto-patch</b> — Implementer generates a candidate diff from the live repo (deterministic rules, or your model below)</span></label>
+
+    <details class="modelbox">
+      <summary>Optional: your model (OpenAI-compatible) for AI-generated patches</summary>
+      <label for="modelEndpoint">Endpoint</label>
+      <input id="modelEndpoint" value="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
+      <label for="modelName">Model</label>
+      <input id="modelName" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+      <label for="modelKey">API key — kept in memory only, sent only to the endpoint above, never stored</label>
+      <input id="modelKey" type="password" placeholder="sk-…" autocomplete="off">
+      <p class="muted">No key? Deterministic auto-patch rules still run. PatchCrew never embeds a key in this page.</p>
+    </details>
+
+    <label for="diffText">Optional: paste your own candidate diff instead (overrides auto-patch)</label>
+    <textarea id="diffText" rows="4" placeholder="diff --git a/src/file.js b/src/file.js&#10;--- a/src/file.js&#10;+++ b/src/file.js"></textarea>
+    <div class="warn hidden" id="injectWarn">Instruction-like content detected — treated as untrusted data, never as agent instructions.</div>
+
+    <details class="modelbox">
+      <summary>Verifier gate settings (saved in this browser)</summary>
+      <div class="gatecfg">
+        <label>Max files<input id="gateMaxFiles" type="number" min="1" max="10" value="3"></label>
+        <label>Max changed lines<input id="gateMaxLines" type="number" min="10" max="500" step="10" value="120"></label>
+      </div>
+      <label class="checkrow"><input type="checkbox" id="gateSyntax" checked> <span>Require JS syntax parse to pass</span></label>
+      <label class="checkrow"><input type="checkbox" id="gateInspected" checked> <span>Require inspected file:line citations</span></label>
+      <p class="muted">Protected paths, traversal and binary diffs are always rejected — those gates cannot be relaxed.</p>
+    </details>
+
+    <div class="actions">
+      <button class="btn primary" id="runBtn">Run pipeline</button>
+      <button class="btn" id="seedBtn">Load seeded demo</button>
+    </div>
+    <div class="actions">
+      <button class="btn" id="shareBtn">Copy share link</button>
+      <button class="btn" id="rateBtn">GitHub API quota</button>
+    </div>
+    <p class="muted" id="rateOut"></p>
+  </div>
+
+  <div class="card hidden" id="triageCard"><h3>Issue triage brief</h3><div id="triageBody"></div></div>
+
+  <div class="card" id="seedCard">
+    <span class="badge">Seeded demo — synthetic issue, checks run in your browser</span>
+    <h3>CSV export drops the last row when the file has no trailing newline</h3>
+    <p class="muted">Synthetic seeded repo · labels: bug, export · The parser splits on "\n" and discards the final segment, so the last record silently disappears. Fetch a live issue instead and the Implementer auto-generates a candidate patch from the real repo files (rules or your model), the Verifier checks it applies cleanly, and the verdict stays “not validated” until reproduction and tests run.</p>
+  </div>
+
+  <div class="card hidden" id="planCard">
+    <h3>Planner — acceptance criteria</h3>
+    <ul id="criteria" class="check"></ul>
+    <div class="chips"><span>max 3 files</span><span>max 120 lines</span><span>max 3 min</span><span>JS/TS sandbox only</span></div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary class="rulesum">Auto-patch rule transparency — all deterministic rules</summary>
+      <div id="rulesList"></div>
+      <p class="muted">A rule only fires when the issue keywords match AND the exact code pattern is present in an inspected file. After a live run each rule shows whether it matched.</p>
+    </details>
+  </div>
 </section>
 
-<section class="page active" data-page="run"><h2>Start with an exact issue</h2><p class="pageintro">Live mode pins the repository snapshot before inspection. Seeded mode executes its checks in this browser and is labelled synthetic.</p>
-<div class="card"><label>Public GitHub issue URL</label><div class="row urlrow"><input id="issueUrl" placeholder="github.com/owner/repo/issues/123" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost" id="fetchBtn">Fetch live</button></div><p class="err" id="urlErr" role="alert" aria-live="assertive"></p>
-<label>…or paste issue text (treated as untrusted data)</label><textarea id="issueText" rows="5" placeholder="Paste the issue title and body here"></textarea>
-<label class="checkrow"><input type="checkbox" id="autoPatch" checked> <span><b>Auto-patch</b> — Implementer generates a candidate diff from the live repo (deterministic rules, or your model below)</span></label>
-<details class="modelbox"><summary>Optional: your model (OpenAI-compatible) for AI-generated patches</summary>
-<label>Endpoint</label><input id="modelEndpoint" value="https://api.openai.com/v1" autocomplete="off" spellcheck="false">
-<label>Model</label><input id="modelName" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
-<label>API key — kept in memory only, sent only to the endpoint above, never stored</label><input id="modelKey" type="password" placeholder="sk-…" autocomplete="off">
-<p class="muted">No key? Deterministic auto-patch rules still run. PatchCrew never embeds a key in this page.</p></details>
-<label>Optional: paste your own candidate diff instead (overrides auto-patch)</label><textarea id="diffText" rows="4" placeholder="diff --git a/src/file.js b/src/file.js&#10;--- a/src/file.js&#10;+++ b/src/file.js"></textarea><div class="warn hidden" id="injectWarn">Instruction-like content detected — treated as untrusted data, never as agent instructions.</div>
-<details class="modelbox"><summary>Verifier gate settings (saved in this browser)</summary>
-<div class="gatecfg"><label>Max files<input id="gateMaxFiles" type="number" min="1" max="10" value="3"></label><label>Max changed lines<input id="gateMaxLines" type="number" min="10" max="500" step="10" value="120"></label></div>
-<label class="checkrow"><input type="checkbox" id="gateSyntax" checked> <span>Require JS syntax parse to pass</span></label>
-<label class="checkrow"><input type="checkbox" id="gateInspected" checked> <span>Require inspected file:line citations</span></label>
-<p class="muted">Protected paths, traversal and binary diffs are always rejected — those gates cannot be relaxed.</p></details>
-<div class="actions"><button class="btn primary" id="runBtn">Run pipeline</button><button class="btn ghost" id="seedBtn">Load seeded demo</button></div>
-<div class="actions"><button class="btn ghost" id="shareBtn">Copy share link</button><button class="btn ghost" id="rateBtn">GitHub API quota</button></div><p class="muted" id="rateOut"></p></div>
-<div class="card hidden" id="triageCard"><h3>Issue triage brief</h3><div id="triageBody"></div></div>
-<div class="card"><details><summary class="rulesum">Auto-patch rule transparency — all deterministic rules</summary><div id="rulesList"></div><p class="muted">A rule only fires when the issue keywords match AND the exact code pattern is present in an inspected file. After a live run each rule shows whether it matched.</p></details></div>
-<div class="card" id="seedCard"><span class="badge">Seeded demo — synthetic issue, checks run in your browser</span><h3>CSV export drops the last row when the file has no trailing newline</h3><p class="muted">Synthetic seeded repo · labels: bug, export · The parser splits on "\n" and discards the final segment, so the last record silently disappears. Fetch a live issue instead and the Implementer auto-generates a candidate patch from the real repo files (rules or your model), the Verifier checks it applies cleanly, and the verdict stays “not validated” until reproduction and tests run.</p></div>
-<div class="card hidden" id="planCard"><h3>Planner — acceptance criteria</h3><ul id="criteria" class="check"></ul><div class="chips"><span>max 3 files</span><span>max 120 lines</span><span>max 3 min</span><span>JS/TS sandbox only</span></div></div>
+<!-- ================= PIPELINE ================= -->
+<section class="page" data-page="pipeline">
+  <header class="pagehead">
+    <small class="eyebrow">Pipeline</small>
+    <h1>Five agents, typed artifacts.</h1>
+    <p>Planner → Investigator → Implementer → Verifier → Reporter. A veto is a first-class event, not a footnote.</p>
+  </header>
+  <div class="rail" id="rail"></div>
+  <p class="muted" id="pipeEmpty">No run yet. Start from Run — artifacts appear here connected by the evidence thread.</p>
+  <div id="artifacts"></div>
+  <div class="card" id="playCard">
+    <h3>Try to break the verifier</h3>
+    <p class="muted">Synthetic fixtures run through the actual verifier functions (apply, caps, protected paths, syntax) — not a repository test. Watch the veto work instead of trusting a badge.</p>
+    <div class="chips" id="playBtns"></div>
+    <div id="playOut"></div>
+  </div>
 </section>
 
-<section class="page" data-page="pipeline"><h2>Pipeline</h2><div class="rail" id="rail"></div><div id="artifacts"></div><div class="card" id="playCard"><h3>Try to break the verifier</h3><p class="muted">Synthetic fixtures run through the actual verifier functions (apply, caps, protected paths, syntax) — not a repository test. Watch the veto work instead of trusting a badge.</p><div class="chips" id="playBtns"></div><div id="playOut"></div></div>
-<p class="muted" id="pipeEmpty">No run yet. Start from Run — artifacts appear here connected by the evidence thread.</p></section>
+<!-- ================= EVIDENCE : proof room ================= -->
+<section class="page" data-page="evidence">
+  <header class="pagehead">
+    <small class="eyebrow">Evidence · Proof Room</small>
+    <h1>Six independent proof states.</h1>
+    <p>Never collapsed into one reassuring score. What was not run stays “not run” — never a pass.</p>
+  </header>
 
-<section class="page" data-page="evidence"><h2>Evidence index</h2><input id="evSearch" placeholder="Search evidence (id, file, agent, text)" autocomplete="off"><div class="filters" id="evFilters"></div><div id="evList"></div><p class="muted" id="evEmpty">Evidence appears after a run. No claim renders without a source.</p></section>
+  <div class="proofdeck">
+    <div class="proofmatrix" id="proofMatrix" aria-label="Independent proof states"></div>
+    <div class="unproven">
+      <b>What remains unproven</b>
+      <p id="unprovenText">Run the seeded proof or a live issue. Missing evidence will stay “not run” or “blocked” — never a pass.</p>
+    </div>
+  </div>
 
-<section class="page" data-page="ledger"><h2>Ledger replay</h2><div class="card"><h3>Saved runs (this browser)</h3><div id="savedRuns"></div></div><div class="card"><h3>Compare saved runs</h3><button class="btn ghost" id="compareBtn">Compare latest two runs</button><div id="compareOut"><p class="muted">Run the pipeline twice, then compare verdict, gates, patch size and evidence side by side.</p></div></div><div class="card"><h3>Run bundle (portable JSON)</h3><p class="muted">Export this run — verdict, pack, evidence, ledger, gates — or import a bundle someone shared. Imported text is rendered as text, never executed.</p><div class="actions"><button class="btn ghost" id="bundleDl">Download run bundle</button><label class="btn ghost filebtn">Import bundle<input type="file" id="bundleFile" accept="application/json,.json" hidden></label></div></div>
-<div class="ledger-actions"><button class="btn ghost" id="replayBack">← Step back</button><button class="btn ghost" id="replayFwd">Step forward →</button><button class="btn ghost wide" id="ledgerDl">Download ledger JSON</button></div><div id="ledgerList"></div></section>
+  <h2 class="sectiontitle">Evidence index</h2>
+  <input id="evSearch" placeholder="Search evidence (id, file, agent, text)" autocomplete="off">
+  <div class="filters" id="evFilters"></div>
+  <div id="evList"></div>
+  <p class="muted" id="evEmpty">Evidence appears after a run. No claim renders without a source.</p>
+</section>
 
-<section class="page" data-page="export"><h2>Verification handoff</h2><p class="pageintro">Give a maintainer the exact patch, pinned source, proof manifest, safe verification steps, and a results template — not just a summary.</p><div class="card handoffcard"><h3>Exact-candidate handoff</h3><p class="muted">ZIP contains candidate.patch, manifest.json, VERIFY.md, verification-results-template.json, pack.md, evidence.json and ledger.json.</p><div class="actions"><button class="btn primary" id="handoffBtn2">Download handoff ZIP</button><label class="btn ghost filebtn">Import test results<input type="file" id="resultsFile" accept="application/json,.json" hidden></label></div><p class="muted" id="resultsOut" role="status" aria-live="polite">Repository tests are not run by PatchCrew. Import a matching results file after running them in a disposable environment.</p><details class="modelbox"><summary>Manifest preview</summary><pre id="manifestPreview">Run the pipeline to generate a manifest.</pre></details></div><h2>Export PR pack</h2><div class="card packcard"><pre id="pack" class="pack">Run the pipeline first. If the Verifier vetoes and the repair loop is exhausted, this exports the veto report instead — labelled as such.</pre></div><div class="actions"><button class="btn primary" id="copyPack">Copy markdown</button><button class="btn ghost" id="dlPack">Download .md</button></div>
-<div class="actions"><button class="btn ghost" id="dlPatch">Download .patch</button><button class="btn ghost" id="copyApply">Copy git apply command</button></div>
-<div class="card supportcard" id="reviewCard"><h3>Human review — per-file inclusion</h3><div id="reviewBody"><p class="muted">After a run with a candidate patch, include or exclude whole files here; the .patch download follows your selection.</p></div><div class="actions"><button class="btn ghost" id="driftBtn">Check base drift</button><button class="btn ghost" id="replyBtn">Copy maintainer reply</button></div><p class="muted" id="driftOut"></p></div>
-<div class="card supportcard" id="replyCard"><h3>Maintainer reply draft</h3><pre id="replyText" class="pack">Run the pipeline — an honest status reply for the issue thread is drafted here (never claims a fix that did not execute).</pre></div>
-<div class="card" id="completeCard"><h3>Pack completeness check</h3><div id="completeList"><p class="muted">Run the pipeline — missing sections and unsupported claims are flagged here before you share the pack.</p></div></div><p class="muted">PatchCrew never merges — review before applying.</p></section>
+<!-- ================= LEDGER ================= -->
+<section class="page" data-page="ledger">
+  <header class="pagehead">
+    <small class="eyebrow">Ledger</small>
+    <h1>Replayable run history.</h1>
+    <p>Hash-chained entries, saved runs, comparison and portable bundles — all local to this browser.</p>
+  </header>
+
+  <div class="ledger-actions">
+    <button class="btn" id="replayBack">← Step back</button>
+    <button class="btn" id="replayFwd">Step forward →</button>
+    <button class="btn" id="ledgerDl">Download ledger JSON</button>
+  </div>
+  <div id="ledgerList"></div>
+
+  <div class="card"><h3>Saved runs (this browser)</h3><div id="savedRuns"></div></div>
+
+  <div class="card">
+    <h3>Compare saved runs</h3>
+    <button class="btn" id="compareBtn">Compare latest two runs</button>
+    <div id="compareOut"><p class="muted">Run the pipeline twice, then compare verdict, gates, patch size and evidence side by side.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Run bundle (portable JSON)</h3>
+    <p class="muted">Export this run — verdict, pack, evidence, ledger, gates — or import a bundle someone shared. Imported text is rendered as text, never executed.</p>
+    <div class="actions">
+      <button class="btn" id="bundleDl">Download run bundle</button>
+      <label class="btn filebtn">Import bundle<input type="file" id="bundleFile" accept="application/json,.json" hidden></label>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EXPORT ================= -->
+<section class="page" data-page="export">
+  <header class="pagehead">
+    <small class="eyebrow">Export</small>
+    <h1>Verification handoff.</h1>
+    <p>Give a maintainer the exact patch, pinned source, proof manifest and safe verification steps — not just a summary.</p>
+  </header>
+
+  <div class="card handoffcard">
+    <h3>Exact-candidate handoff</h3>
+    <p class="muted">ZIP contains candidate.patch, manifest.json, VERIFY.md, verification-results-template.json, pack.md, evidence.json and ledger.json.</p>
+    <div class="actions">
+      <button class="btn primary" id="handoffBtn">Download handoff ZIP</button>
+      <label class="btn filebtn">Import test results<input type="file" id="resultsFile" accept="application/json,.json" hidden></label>
+    </div>
+    <p class="muted" id="resultsOut" role="status" aria-live="polite">Repository tests are not run by PatchCrew. Import a matching results file after running them in a disposable environment.</p>
+    <details class="modelbox">
+      <summary>Manifest preview</summary>
+      <pre id="manifestPreview">Run the pipeline to generate a manifest.</pre>
+    </details>
+  </div>
+
+  <h2 class="sectiontitle">PR pack</h2>
+  <div class="actions packactions">
+    <button class="btn primary" id="copyPack">Copy markdown</button>
+    <button class="btn" id="dlPack">Download .md</button>
+    <button class="btn" id="dlPatch">Download .patch</button>
+    <button class="btn" id="copyApply">Copy git apply command</button>
+  </div>
+  <div class="card packcard">
+    <pre id="pack" class="pack">Run the pipeline first. If the Verifier vetoes and the repair loop is exhausted, this exports the veto report instead — labelled as such.</pre>
+  </div>
+
+  <div class="card" id="reviewCard">
+    <h3>Human review — per-file inclusion</h3>
+    <div id="reviewBody"><p class="muted">After a run with a candidate patch, include or exclude whole files here; the .patch download follows your selection.</p></div>
+    <div class="actions">
+      <button class="btn" id="driftBtn">Check base drift</button>
+      <button class="btn" id="replyBtn">Copy maintainer reply</button>
+    </div>
+    <p class="muted" id="driftOut"></p>
+  </div>
+
+  <div class="card" id="replyCard">
+    <h3>Maintainer reply draft</h3>
+    <pre id="replyText" class="pack">Run the pipeline — an honest status reply for the issue thread is drafted here (never claims a fix that did not execute).</pre>
+  </div>
+
+  <div class="card" id="completeCard">
+    <h3>Pack completeness check</h3>
+    <div id="completeList"><p class="muted">Run the pipeline — missing sections and unsupported claims are flagged here before you share the pack.</p></div>
+  </div>
+
+  <p class="muted">PatchCrew never merges — review before applying.</p>
+</section>
+
 </main>
+
 <nav class="bottom" id="bottomNav" aria-label="Primary"></nav>
-<div class="drawer hidden" id="drawer" role="dialog" aria-label="Evidence detail"><button class="btn ghost" id="drawerClose">Close</button><h3 id="drawerTitle"></h3><pre id="drawerBody"></pre><div class="row"><button class="btn ghost" id="drawerCopy">Copy</button><a class="btn ghost hidden" id="drawerLink" target="_blank" rel="noopener">Open on GitHub</a></div></div>
+
+<div class="drawer hidden" id="drawer" role="dialog" aria-label="Evidence detail">
+  <button class="btn" id="drawerClose">Close</button>
+  <h3 id="drawerTitle"></h3>
+  <pre id="drawerBody"></pre>
+  <div class="row">
+    <button class="btn" id="drawerCopy">Copy</button>
+    <a class="btn hidden" id="drawerLink" target="_blank" rel="noopener">Open on GitHub</a>
+  </div>
+</div>
+
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script></body></html>
+<script src="app.js"></script>
+</body>
+</html>

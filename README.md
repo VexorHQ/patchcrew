@@ -63,3 +63,11 @@ confidence always ships with uncertainty. Video/submit pending owner ACC.
 ## Verify
 `node --check app.js` and `PYTHONNOUSERSITE=0 python3 tests/smoke.py`
 (headless: seeded run, gates, saved runs, XSS guard, overflow, errors).
+
+## Total redesign (19 Dec 2026, with JarvisAI)
+Graphite change-control console: one page, one job. The stacked proof deck above
+every page was dismantled — Run holds the decision (verdict + candidate identity +
+intake), Evidence holds the Proof Room (six independent proof states as a flat
+master list), Export holds the handoff. Flat surfaces (#101418/#181E24), hairline
+borders, 8pt spacing, lime #C7F464 rationed to primary actions and selected nav,
+Space Grotesk display + Inter body + IBM Plex Mono. No gradients, no glow.
