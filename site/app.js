@@ -3,7 +3,7 @@ const PAGES=[["run","Run"],["pipeline","Pipeline"],["evidence","Evidence"],["led
 const PAGE_ICONS={run:'<path d="M6 4l14 8-14 8z"/>',pipeline:'<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>',evidence:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',ledger:'<path d="M5 4h14v16H5z"/><path d="M9 4v16M12.5 9h3.5M12.5 13h3.5"/>',export:'<path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 15v5h14v-5"/>'};
 const AGENTS=[["Planner","PlanArtifact","Plan"], ["Investigator","EvidenceArtifact","Inspect"],["Implementer","DiffArtifact","Patch"],["Verifier","VerdictArtifact","Verify"],["Reporter","PackArtifact","Report"]];
 const AGENT_ICONS=['<path d="M5 5h14M5 12h9M5 19h6"/><path d="M16.5 15.5l2 2 3.5-4"/>','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>','<path d="M14.5 5.5a4 4 0 0 0-5.2 5L4 15.8V20h4.2l5.3-5.3a4 4 0 0 0 5-5.2l-2.8 2.8-2.4-.6-.6-2.4z"/>','<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>','<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 12h6M9 16h6"/>'];
-let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[],files:{},baseSha:"",patch:null,triage:null,impact:null,ruleScan:null,candidates:[],handoffs:[],excluded:{},similar:null,runKind:"none",treePaths:[],testCommands:[],patchDigest:"",digestAlgo:"",externalResults:null,seededChecks:null,mission:[],missionReplay:-1,fetching:false};
+let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[],files:{},baseSha:"",patch:null,triage:null,impact:null,ruleScan:null,candidates:[],handoffs:[],excluded:{},similar:null,runKind:"none",treePaths:[],testCommands:[],patchDigest:"",digestAlgo:"",externalResults:null,seededChecks:null,mission:[],missionReplay:-1,fetching:false,atlasSel:"issue",atlasEdge:""};
 const validRepo=r=>typeof r==="string"&&/^[\w.-]+\/[\w.-]+$/.test(r)&&!r.split("/").some(x=>x==="."||x==="..");
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markStart(a){state.agentStart[a]=performance.now()}
@@ -644,7 +644,7 @@ function downloadBundle(){
  if(!state.pack&&!state.evidence.length){toast("Run the pipeline first — no bundle to download yet");return}
  download("patchcrew-run-bundle.json",JSON.stringify({app:"PatchCrew",version:2,exportedAt:new Date().toISOString(),
   verdict:state.verdict,pack:state.pack,evidence:state.evidence,ledger:state.ledger,gates:state.gates,
-  timings:state.timings,baseSha:state.baseSha,runKind:state.runKind,live:state.live,patch:state.patch,impact:state.impact,triage:state.triage,testCommands:state.testCommands,patchDigest:state.patchDigest,digestAlgo:state.digestAlgo,externalResults:state.externalResults,mission:state.mission,proof:proofRows(),manifest:manifestObject()},null,2),"application/json");
+  timings:state.timings,baseSha:state.baseSha,runKind:state.runKind,live:state.live,patch:state.patch,impact:state.impact,triage:state.triage,testCommands:state.testCommands,patchDigest:state.patchDigest,digestAlgo:state.digestAlgo,externalResults:state.externalResults,mission:state.mission,atlas:atlasGraph(),proof:proofRows(),manifest:manifestObject()},null,2),"application/json");
  toast("Run bundle downloaded");
 }
 
@@ -759,12 +759,116 @@ function replayMission(){
   state.missionReplay=-1;renderMission();toast("Mission replay: "+state.mission.length+" recorded events (reduced motion — shown at once)");return;
  }
  clearInterval(missionTimer);let i=0;
- const step=()=>{state.missionReplay=i;renderMission();
+ const step=()=>{state.missionReplay=i;state.atlasEdge="";state.atlasSel=["issue","evidence","patch","verification","verification","handoff"][i]||"issue";renderMission();renderAtlas();
   const el=document.querySelector('[data-mstage="'+MISSION_STAGES[i][0]+'"]');
   if(el)el.scrollIntoView({block:"nearest",behavior:"smooth"});
   i++;if(i>=MISSION_STAGES.length){clearInterval(missionTimer);setTimeout(()=>{state.missionReplay=-1;renderMission()},900)}};
  step();missionTimer=setInterval(step,850);
 }
+
+// ---- Patch Atlas: provenance map (JarvisAI big leap, 19 Dec 2026) ----
+// One connected map Issue -> Evidence -> Patch -> Verification -> Handoff,
+// built only from artifacts the run actually produced. Nodes and edges are
+// inspectable; missing evidence / unrun checks render as explicit gaps,
+// never as passes. The same graph ships in the handoff ZIP (atlas.json)
+// and the run bundle, and mission replay highlights these nodes.
+const ATLAS_NODES=[["issue","Issue"],["evidence","Evidence"],["patch","Patch"],["verification","Verification"],["handoff","Handoff"]];
+const ATLAS_EDGES=[["issue","evidence","grounded in"],["evidence","patch","supports"],["patch","verification","checked by"],["verification","handoff","included in"]];
+function atlasGraph(){
+ const facts=state.evidence.filter(e=>e.claimType==="fact");
+ const cited=state.evidence.filter(e=>/:\d+/.test(e.source||""));
+ const parsed=state.patch?parseDiff(currentPatchText()||state.patch.diff):null;
+ const proofs=(typeof proofRows==="function")?proofRows():[];
+ const proofPass=proofs.filter(r=>["pass","external","demo"].includes(r.status)).length;
+ const proofGap=proofs.filter(r=>["blocked","notrun"].includes(r.status));
+ const gatesPass=state.gates.filter(g=>g.pass).length;
+ const issueNode=state.live
+  ?{id:"issue",kind:"issue",label:state.live.title||"Live issue",state:"available",count:state.live.repo+(state.live.number&&state.live.number!=="—"?" #"+state.live.number:""),detail:state.baseSha?"Base pinned @ "+state.baseSha.slice(0,12):"Base SHA not pinned yet"}
+  :state.runKind==="seeded"
+   ?{id:"issue",kind:"issue",label:"CSV export drops the last row",state:"demo",count:"seeded demo",detail:"Synthetic issue, labelled demo"}
+   :{id:"issue",kind:"issue",label:"No issue yet",state:"notrun",count:"waiting",detail:"Fetch a live issue or run the seeded proof"};
+ const evidenceNode={id:"evidence",kind:"evidence",label:"Evidence index",
+  state:state.evidence.length?(facts.length?"available":"blocked"):"notrun",
+  count:state.evidence.length?state.evidence.length+" item(s) · "+facts.length+" fact":"0 items",
+  detail:cited.length?cited.length+" cited file:line location(s)":"No file:line citations yet"};
+ const patchNode=state.patch&&parsed
+  ?{id:"patch",kind:"patch",label:"Candidate patch",state:state.patch.applyOk?"available":"blocked",
+    count:parsed.files.length+" file(s) · +"+parsed.added+"/-"+parsed.removed,
+    detail:(state.patch.provenance||"provenance recorded")+(cited.length?"":" · GAP: no cited source")}
+  :state.runKind==="seeded"&&state.seededChecks
+   ?{id:"patch",kind:"patch",label:"Seeded repair",state:"demo",count:state.seededChecks.filter(r=>r.pass).length+"/"+state.seededChecks.length+" checks",detail:"Repair exercised in this browser (demo)"}
+   :{id:"patch",kind:"patch",label:"No patch yet",state:"notrun",count:"gap",detail:"No candidate diff was generated or it was vetoed"};
+ const verNode={id:"verification",kind:"verification",label:"Verifier + proof",
+  state:state.gates.length?(gatesPass===state.gates.length&&!proofGap.length?"passed":proofGap.some(r=>r.status==="blocked")?"blocked":"available"):(proofs.length&&proofPass?"available":"notrun"),
+  count:(state.gates.length?gatesPass+"/"+state.gates.length+" gates · ":"")+proofPass+"/"+proofs.length+" proof states",
+  detail:proofGap.length?"Not proven: "+proofGap.map(r=>r.claim.toLowerCase()).join(", "):"All listed proof states accounted for"};
+ const handNode={id:"handoff",kind:"handoff",label:"Verification handoff",
+  state:state.pack?"available":"notrun",
+  count:state.pack?(state.patchDigest?"fingerprint "+state.patchDigest.slice(0,12)+"…":"pack ready"):"waiting",
+  detail:state.pack?"ZIP: patch, manifest, atlas.json, VERIFY.md, evidence, ledger":"Run the pipeline to generate the handoff"};
+ const nodes=[issueNode,evidenceNode,patchNode,verNode,handNode];
+ const gaps=[];
+ if(patchNode.state==="available"&&!cited.length)gaps.push("Patch hunk has no cited file:line source — treat as unlinked, not supported.");
+ if(evidenceNode.state==="blocked")gaps.push("Evidence exists but none is typed fact — claims stay blocked.");
+ proofGap.forEach(r=>gaps.push(r.label+" — "+r.claim+": "+r.detail));
+ if(!state.pack)gaps.push("Handoff not generated yet.");
+ const edges=ATLAS_EDGES.map(([from,to,relation])=>{
+  const a=nodes.find(n=>n.id===from),b=nodes.find(n=>n.id===to);
+  const linked=a.state!=="notrun"&&b.state!=="notrun";
+  return {from,to,relation,state:linked?"linked":"gap",
+   basis:relation==="supports"?(cited.length?cited.map(e=>e.id+" "+e.source).join("; "):"No citation supports this patch yet")
+    :relation==="checked by"?(state.gates.length?state.gates.map(g=>(g.pass?"PASS ":"BLOCKED ")+g.name).join("; "):"Verifier gates have not run")
+    :relation==="grounded in"?(state.evidence.length?state.evidence.slice(0,4).map(e=>e.id+" "+e.source).join("; "):"No evidence collected from this issue yet")
+    :(state.pack?"Pack + manifest + atlas.json in the handoff ZIP":"Nothing to include until a run completes")};
+ });
+ return {schema:"patchcrew.atlas/v1",generatedAt:new Date().toISOString(),verdict:state.verdict,runKind:state.runKind,
+  baseSha:state.baseSha||null,patchDigest:state.patchDigest||null,nodes,edges,gaps,
+  honesty:"Node and edge states derive from recorded run artifacts. Missing proof is a gap, never a pass."};
+}
+function atlasDetailHtml(g){
+ const sel=state.atlasSel||"issue";
+ if(state.atlasEdge){
+  const e=g.edges.find(x=>x.from+"-"+x.to===state.atlasEdge);
+  if(e)return `<small class="eyebrow">Connection · ${esc(e.relation)}</small><h3>${esc(e.from)} → ${esc(e.to)} <span class="atlas-chip ${e.state}">${esc(e.state)}</span></h3><p>${esc(e.basis)}</p><p class="muted">${e.state==="gap"?"This relationship cannot be substantiated from recorded artifacts, so it is shown as a gap — not implied.":"Inspect the underlying artifacts from the nodes on either side."}</p>`;
+ }
+ const n=g.nodes.find(x=>x.id===sel)||g.nodes[0];
+ let body="";
+ if(n.id==="issue")body=state.live?`<p><b>${esc(state.live.title||"")}</b></p><p class="muted">${esc((state.live.body||"").slice(0,420))}</p><p><code>${esc(state.live.repo||"")}${state.baseSha?" @ "+esc(state.baseSha.slice(0,12)):""}</code></p>`
+  :`<p>${esc(n.detail)}. The seeded issue is synthetic and labelled; live mode pins the exact repository snapshot before inspection.</p>`;
+ else if(n.id==="evidence")body=state.evidence.length?`<div class="atlas-ev">${state.evidence.slice(0,8).map(evBtn).join("")}</div><p class="muted">Tap an item to open its source excerpt. Fact vs hypothesis is typed on every item.</p>`
+  :`<p>No evidence yet — no claim can render without a source.</p>`;
+ else if(n.id==="patch")body=state.patch?`<p class="muted">${esc(state.patch.provenance||"")} · ${esc(n.count)}</p><pre class="atlas-diff">${esc((currentPatchText()||state.patch.diff||"").slice(0,2400))}</pre>`
+  :`<p>${esc(n.detail)}. PatchCrew never invents a patch to fill this node.</p>`;
+ else if(n.id==="verification")body=(state.gates.length?gatesHtml(state.gates):"")+`<p class="muted">${esc(n.detail)}</p><button class="btn" data-atlas-go="evidence">Open Proof Room</button>`;
+ else body=`<p>${esc(n.detail)}</p><p><code>${esc(state.patchDigest?state.digestAlgo+" "+state.patchDigest.slice(0,24)+"…":"fingerprint not generated")}</code></p><div class="actions"><button class="btn primary" data-atlas-download="1">Download handoff ZIP</button><button class="btn" data-atlas-go="export">Open Export</button></div>`;
+ return `<small class="eyebrow">Atlas node · ${esc(n.id)}</small><h3>${esc(n.label)} <span class="atlas-chip ${n.state}">${esc(n.state)}</span></h3><p class="atlas-count">${esc(n.count)}</p>${body}`;
+}
+function renderAtlas(){
+ const map=$("#atlasMap");if(!map)return;
+ const g=atlasGraph();
+ const av=$("#atlasVerdict");if(av)av.textContent=state.verdict;
+ map.innerHTML=g.nodes.map((n,i)=>{
+  const edge=i<g.edges.length?g.edges[i]:null;
+  return `<button class="atlas-node ${n.state}${(state.atlasSel||"issue")===n.id&&!state.atlasEdge?" sel":""}" data-atlas-node="${n.id}" style="--d:${i*90}ms" aria-label="${esc(n.id)}: ${esc(n.state)}. ${esc(n.count)}">
+   <span class="atlas-step">0${i+1}</span><span class="atlas-dot" aria-hidden="true"></span>
+   <b>${esc(ATLAS_NODES[i][1])}</b><span class="atlas-chip ${n.state}">${esc(n.state)}</span>
+   <span class="atlas-node-count">${esc(n.count)}</span><small>${esc(n.detail)}</small></button>`+
+  (edge?`<button class="atlas-edge ${edge.state}${state.atlasEdge===edge.from+"-"+edge.to?" sel":""}" data-atlas-edge="${edge.from}-${edge.to}" style="--d:${i*90+45}ms" aria-label="Connection ${esc(edge.from)} ${esc(edge.relation)} ${esc(edge.to)}: ${esc(edge.state)}"><span class="atlas-wire" aria-hidden="true"><i></i></span><span>${esc(edge.relation)}</span></button>`:"");
+ }).join("");
+ const gaps=$("#atlasGaps");
+ if(gaps)gaps.innerHTML=g.gaps.length?`<b>Gaps kept visible (${g.gaps.length})</b><ul>${g.gaps.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`
+  :`<b>No gaps in the recorded graph.</b><span>External results, when present, are maintainer-reported.</span>`;
+ const det=$("#atlasDetail");if(det)det.innerHTML=atlasDetailHtml(g);
+}
+document.addEventListener("click",e=>{
+ const nb=e.target.closest("[data-atlas-node]");
+ if(nb){state.atlasSel=nb.dataset.atlasNode;state.atlasEdge="";renderAtlas();return}
+ const eb=e.target.closest("[data-atlas-edge]");
+ if(eb){state.atlasEdge=eb.dataset.atlasEdge;renderAtlas();return}
+ const gb=e.target.closest("[data-atlas-go]");
+ if(gb){go(gb.dataset.atlasGo);return}
+ if(e.target.closest("[data-atlas-download]"))downloadHandoff();
+});
 
 // ---- Proof Room: independent proof states + exact verification handoff ----
 // JarvisAI direction applied: do not add more agents/rules; make the exact
@@ -826,6 +930,7 @@ function renderProof(){
  $$("[data-journey]").forEach(el=>{const i=order.indexOf(el.dataset.journey),cur=order.indexOf(stage);el.classList.toggle("done",i<cur);el.classList.toggle("current",i===cur)});
  const mp=$("#manifestPreview");if(mp)mp.textContent=JSON.stringify(manifestObject(),null,2);
  if(typeof renderMission==="function")renderMission();
+ if(typeof renderAtlas==="function")renderAtlas();
 }
 async function updatePatchDigest(){
  const text=currentPatchText();
@@ -857,7 +962,7 @@ function manifestObject(){
   issue:state.live?{repo:state.live.repo,number:state.live.number,title:state.live.title,url:state.live.html_url||""}:state.runKind==="seeded"?{repo:"seeded-demo",title:"CSV export drops the last row without trailing newline"}:null,
   baseSha:state.baseSha||null,
   patch:state.patch?{provenance:state.patch.provenance,digest:state.patchDigest||null,digestAlgorithm:state.digestAlgo||null,files:parsed.files,added:parsed.added,removed:parsed.removed,excludedFiles:Object.keys(state.excluded||{}).filter(k=>state.excluded[k])}:null,
-  proof:proofRows(),gates:state.gates,testCommandSuggestions:state.testCommands,externalResults:state.externalResults,
+  proof:proofRows(),atlas:atlasGraph(),gates:state.gates,testCommandSuggestions:state.testCommands,externalResults:state.externalResults,
   honesty:"PatchCrew did not run repository tests or install scripts. External results, when present, are maintainer-reported."};
 }
 function verifyMd(){
@@ -897,6 +1002,7 @@ async function downloadHandoff(){
  files.push({name:"VERIFY.md",data:verifyMd()});
  files.push({name:"verification-results-template.json",data:JSON.stringify(resultsTemplate(),null,2)+"\n"});
  files.push({name:"pack.md",data:(state.pack||$("#pack").textContent)+"\n"});
+ files.push({name:"atlas.json",data:JSON.stringify(atlasGraph(),null,2)+"\n"});
  files.push({name:"evidence.json",data:JSON.stringify(state.evidence,null,2)+"\n"});
  files.push({name:"ledger.json",data:JSON.stringify(state.ledger,null,2)+"\n"});
  const a=document.createElement("a");a.href=URL.createObjectURL(zipStore(files));a.download="patchcrew-verification-handoff.zip";a.click();
@@ -939,7 +1045,7 @@ if($("#handoffBtn"))$("#handoffBtn").onclick=downloadHandoff;
 if($("#handoffBtn2"))$("#handoffBtn2").onclick=downloadHandoff;
 if($("#resultsFile"))$("#resultsFile").addEventListener("change",e=>{if(e.target.files[0])importResults(e.target.files[0]);e.target.value=""});
 if($("#missionReplayBtn"))$("#missionReplayBtn").onclick=replayMission;
-window.PatchCrewProof={proofRows,manifestObject,verifyMd,resultsTemplate,downloadHandoff,recordMission,replayMission,applyDiff,syntaxCheck,checkAllSyntax,parseDiff};
+window.PatchCrewProof={atlasGraph,renderAtlas,proofRows,manifestObject,verifyMd,resultsTemplate,downloadHandoff,recordMission,replayMission,applyDiff,syntaxCheck,checkAllSyntax,parseDiff};
 renderProof();
 
 renderSavedRuns();if(location.hash)go(location.hash.slice(1));

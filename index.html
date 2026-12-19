@@ -41,7 +41,7 @@
   <header class="pagehead">
     <small class="eyebrow">Run</small>
     <h1>Verify this exact patch.</h1>
-    <p>Five agents produce a candidate from a GitHub issue. The Verifier can veto. A human decides.</p>
+    <p>Five agents produce a candidate from a GitHub issue. The Atlas traces every claim to its evidence. The Verifier can veto. A human decides.</p>
   </header>
 
   <div class="journey" aria-label="Run journey">
@@ -51,6 +51,18 @@
     <span data-journey="verify"><b>4</b>Verify</span><i></i>
     <span data-journey="handoff"><b>5</b>Handoff</span>
   </div>
+
+  <section class="atlas" aria-label="Patch Atlas provenance map">
+    <div class="atlas-head">
+      <div><small class="eyebrow">Patch Atlas · provenance map</small>
+      <h2>Follow one patch from report to handoff.</h2>
+      <p>Every node and connection is inspectable. Gaps stay visible — a missing check is never painted as a pass.</p></div>
+      <span class="atlas-live"><i></i><span id="atlasVerdict">Pending</span></span>
+    </div>
+    <div class="atlas-map" id="atlasMap"></div>
+    <div class="atlas-gaps" id="atlasGaps" aria-live="polite"></div>
+    <div class="atlas-detail" id="atlasDetail" aria-live="polite"></div>
+  </section>
 
   <section class="mission" aria-label="Mission flight recorder">
     <div class="mission-head">
@@ -250,7 +262,7 @@
 
   <div class="card handoffcard">
     <h3>Exact-candidate handoff</h3>
-    <p class="muted">ZIP contains candidate.patch, manifest.json, VERIFY.md, verification-results-template.json, pack.md, evidence.json and ledger.json.</p>
+    <p class="muted">ZIP contains candidate.patch, manifest.json, atlas.json (the provenance graph), VERIFY.md, verification-results-template.json, pack.md, evidence.json and ledger.json.</p>
     <div class="actions">
       <button class="btn primary" id="handoffBtn">Download handoff ZIP</button>
       <label class="btn filebtn">Import test results<input type="file" id="resultsFile" accept="application/json,.json" hidden></label>

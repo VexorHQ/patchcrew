@@ -353,3 +353,110 @@ pre{font-family:var(--mono);font-size:12px;line-height:1.6;overflow:auto;backgro
 @media(min-width:640px){.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1024px){.mission-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.mstage b{font-size:10.5px}}
 @media(max-width:359px){.mission-head{flex-direction:column}.mission-replay{width:100%}}
+
+/* ---------- Patch Atlas + modern refresh (19 Dec 2026, JarvisAI) ---------- */
+:root{--canvas:#0B0F14;--surface:#151C24;--surface-2:#1B242F;--inset:#0F151C;
+  --border:#2C3844;--border-soft:#222D38;--radius:14px;--radius-lg:20px;
+  --shadow:0 18px 44px rgba(0,0,0,.38)}
+body{background:
+  radial-gradient(720px 360px at 85% -80px,rgba(199,244,100,.07),transparent 60%),
+  radial-gradient(640px 420px at -120px 18%,rgba(124,199,232,.06),transparent 60%),
+  var(--canvas)}
+.top{background:rgba(11,15,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pagehead h1{font-size:34px;letter-spacing:-.03em}
+.card,.mission,.verdict,.candidatebar{box-shadow:var(--shadow)}
+.btn{border-radius:99px;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{box-shadow:0 8px 24px rgba(199,244,100,.18)}
+input,textarea{border-radius:14px}
+.atlas{position:relative;background:linear-gradient(180deg,#171F29,#121922);
+  border:1px solid var(--border);border-radius:24px;padding:20px;margin:0 0 16px;
+  box-shadow:var(--shadow);overflow:hidden}
+.atlas:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:34px 34px;mask-image:linear-gradient(180deg,#000,transparent 78%)}
+.atlas-head{position:relative;display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.atlas-head h2{font-size:24px;line-height:1.15;letter-spacing:-.02em;margin:6px 0 6px}
+.atlas-head p{color:var(--text-2);font-size:13.5px;margin:0;max-width:56ch}
+.atlas-live{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);
+  background:rgba(11,15,20,.6);border-radius:99px;padding:8px 13px;font-size:12px;font-weight:700;
+  max-width:46%;overflow-wrap:anywhere}
+.atlas-live i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--lime);
+  animation:atlasPulse 1.8s ease-in-out infinite}
+@keyframes atlasPulse{0%,100%{box-shadow:0 0 0 0 rgba(199,244,100,.45)}50%{box-shadow:0 0 0 7px rgba(199,244,100,0)}}
+.atlas-map{position:relative;display:grid;grid-template-columns:1fr;gap:0;margin-top:20px}
+.atlas-node{position:relative;text-align:left;font:inherit;color:var(--text);cursor:pointer;
+  background:rgba(21,28,36,.92);border:1px solid var(--border);border-radius:18px;
+  padding:16px 16px 14px 52px;min-height:92px;width:100%;
+  transition:transform .2s ease,border-color .2s ease,background .2s ease;
+  animation:atlasIn .55s cubic-bezier(.2,.9,.25,1.2) both;animation-delay:var(--d,0ms)}
+.atlas-node:hover{transform:translateY(-2px);border-color:#46586A}
+.atlas-node.sel{border-color:var(--lime);background:#1A242E;box-shadow:0 0 0 1px var(--lime),0 14px 34px rgba(0,0,0,.35)}
+.atlas-node b{font-family:var(--display);font-size:17px;letter-spacing:-.01em;margin-right:8px}
+.atlas-step{position:absolute;left:16px;top:16px;font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.atlas-dot{position:absolute;left:15px;top:40px;width:13px;height:13px;border-radius:50%;
+  background:#4A5866;border:3px solid #0E141B;transition:background .2s}
+.atlas-node.available .atlas-dot,.atlas-node.passed .atlas-dot{background:var(--green)}
+.atlas-node.blocked .atlas-dot{background:var(--red)}
+.atlas-node.demo .atlas-dot{background:var(--cyan)}
+.atlas-node.sel .atlas-dot{animation:atlasPulse 1.8s ease-in-out infinite;background:var(--lime)}
+.atlas-node-count{display:block;font-weight:700;font-size:13.5px;margin-top:7px;overflow-wrap:anywhere}
+.atlas-node small{display:block;color:var(--text-2);font-size:12.5px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.atlas-chip{display:inline-block;vertical-align:2px;font-family:var(--mono);font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:3px 8px;
+  background:#232E39;color:var(--text-2);border:1px solid var(--border-soft)}
+.atlas-chip.available,.atlas-chip.passed,.atlas-chip.linked{background:#12291D;color:var(--green)}
+.atlas-chip.blocked,.atlas-chip.gap{background:#2C1618;color:var(--red)}
+.atlas-chip.demo{background:#12242E;color:var(--cyan)}
+.atlas-edge{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;width:100%;
+  background:none;border:0;color:var(--text-3);font:inherit;font-size:11px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;cursor:pointer;padding:2px 0 2px 20px;text-align:left;
+  animation:atlasIn .55s ease both;animation-delay:var(--d,0ms)}
+.atlas-edge:hover,.atlas-edge.sel{color:var(--lime)}
+.atlas-wire{position:relative;width:2px;height:34px;flex:none;background:#33414F;border-radius:2px;overflow:visible}
+.atlas-wire i{position:absolute;left:50%;top:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;
+  background:var(--lime);opacity:0;animation:atlasFlowY 2.2s ease-in-out infinite}
+.atlas-edge.gap .atlas-wire{background:repeating-linear-gradient(180deg,#5A3438 0 5px,transparent 5px 10px)}
+.atlas-edge.gap .atlas-wire i{background:var(--red)}
+@keyframes atlasFlowY{0%{top:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{top:27px;opacity:0}}
+@keyframes atlasIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.atlas-gaps{position:relative;margin-top:16px;border:1px dashed #4A3A2A;background:rgba(43,36,19,.35);
+  border-radius:16px;padding:13px 16px;font-size:13px;color:#E9D9AE}
+.atlas-gaps b{color:var(--amber)}
+.atlas-gaps ul{margin:7px 0 0;padding-left:18px}
+.atlas-gaps li{margin:3px 0;overflow-wrap:anywhere}
+.atlas-detail{position:relative;margin-top:14px;background:rgba(11,15,20,.66);
+  border:1px solid var(--border-soft);border-radius:18px;padding:17px;
+  animation:atlasIn .4s ease both}
+.atlas-detail h3{font-size:19px;margin:5px 0 8px;overflow-wrap:anywhere}
+.atlas-detail p{color:var(--text-2);font-size:14px;overflow-wrap:anywhere}
+.atlas-count{font-weight:700;color:var(--text)!important}
+.atlas-ev{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.atlas-diff{background:var(--inset);border:1px solid var(--border-soft);border-radius:14px;
+  padding:13px;font-family:var(--mono);font-size:11.5px;line-height:1.55;overflow:auto;
+  max-height:300px;white-space:pre-wrap;overflow-wrap:anywhere;color:#C9E7B8}
+.atlas-detail code{font-family:var(--mono);font-size:12px;color:var(--lime);overflow-wrap:anywhere}
+@media(min-width:900px){
+  .pagehead h1{font-size:42px}
+  .atlas{padding:26px}
+  .atlas-head h2{font-size:30px}
+  .atlas-map{grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr) 54px minmax(0,1fr);align-items:stretch}
+  .atlas-node{padding:18px 15px 15px;min-height:178px}
+  .atlas-step{left:15px;top:14px}
+  .atlas-dot{left:auto;right:15px;top:15px}
+  .atlas-node b{display:block;margin:22px 0 8px;font-size:18px}
+  .atlas-edge{position:relative;width:54px;min-height:44px;padding:0;
+    flex-direction:column;gap:7px;justify-content:center;text-align:center;
+    font-size:9px;line-height:1.3}
+  .atlas-wire{width:46px;height:2px}
+  .atlas-wire i{left:0;top:50%;margin:-3.5px 0 0;animation-name:atlasFlowX}
+  .atlas-edge.gap .atlas-wire{background:repeating-linear-gradient(90deg,#5A3438 0 5px,transparent 5px 10px)}
+  @keyframes atlasFlowX{0%{left:0;opacity:0}18%{opacity:1}82%{opacity:1}100%{left:45px;opacity:0}}
+}
+@media(max-width:560px){.atlas-head{flex-direction:column}.atlas-live{max-width:100%}.atlas{padding:17px}}
+@media(prefers-reduced-motion:reduce){
+  .atlas-node,.atlas-edge,.atlas-detail{animation:none}
+  .atlas-wire i,.atlas-live i,.atlas-node.sel .atlas-dot{animation:none}
+  .btn:hover,.atlas-node:hover{transform:none}
+}

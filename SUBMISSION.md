@@ -22,9 +22,11 @@ data (HTML-escaped everywhere; injection warning on intake).
 Evidence-gated autonomy: claims without executed evidence are blocked
 by design, veto is a first-class visual event with repair loop, and
 the export includes the veto history — reviewers see what was rejected.
-A six-stage Mission flight recorder (input frozen, agents, patch,
-apply, browser proof, handoff) records each stage with a hash-chained
-checksum and replays the whole run offline from its bundle.
+The Patch Atlas provenance map (Issue, Evidence, Patch, Verification,
+Handoff) makes every node and connection inspectable with gaps kept
+explicit, and ships as atlas.json in the handoff. A six-stage Mission
+flight recorder records each stage with a hash-chained checksum and
+replays the whole run offline from its bundle, highlighting Atlas nodes.
 
 ## Utility (25%)
 Seeded demo executes real repro/checks in the browser (veto, repair,

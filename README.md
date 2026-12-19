@@ -96,3 +96,20 @@ intake), Evidence holds the Proof Room (six independent proof states as a flat
 master list), Export holds the handoff. Flat surfaces (#101418/#181E24), hairline
 borders, 8pt spacing, lime #C7F464 rationed to primary actions and selected nav,
 Space Grotesk display + Inter body + IBM Plex Mono. No gradients, no glow.
+
+## Patch Atlas + modern refresh (19 Dec 2026, with JarvisAI)
+JarvisAI's direction for the next big leap: stop adding small features;
+make the provenance relationships themselves the product. The Run page now
+opens with the **Patch Atlas** — one connected, animated map
+Issue → Evidence → Patch → Verification → Handoff, built only from
+artifacts the run actually produced. Every node opens its underlying
+artifact (issue text, EV items, exact diff, verifier gates, fingerprint);
+every connection ("grounded in", "supports", "checked by", "included in")
+is inspectable and shows its basis. A patch without a cited source, an
+unrun check, or a missing handoff renders as an explicit gap — never
+painted as a pass. The same graph ships as `atlas.json` in the
+verification handoff ZIP and inside the run bundle/manifest, and mission
+replay highlights the Atlas nodes stage by stage. Design refresh in the
+same pass: deeper graphite canvas with subtle ambient light, glass top
+bar, 20px radii, pill actions, staggered node entrances and flowing
+connector pulses (all disabled under prefers-reduced-motion).

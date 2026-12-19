@@ -4,7 +4,8 @@ Status 19 Des 2026 malam, sesudah Mission flight recorder + audit dalam + audit 
 
 Sudah beres:
 - Live build https://vexorhq.github.io/patchcrew/ (rombak total graphite
-  change-control console, commit a51f163)
+  change-control console +
+  Mission flight recorder, commit 42a57da)
 - Repo publik https://github.com/VexorHQ/patchcrew + README setup
 - 5 agen evidence-gated, Verifier veto + repair loop, hash-chain ledger
 - Live auto-patch: 12 rule deterministik / BYO model key, base SHA pinned,
@@ -19,7 +20,7 @@ Sudah beres:
   tersanitasi + cap ukuran, hasil eksternal wajib cocok fingerprint
   kandidat eksak, path terproteksi diperluas (.env/credentials/.github),
   CSP anti inline-script
-- Smoke test 61/61 PASS (termasuk regresi audit + mobile/desktop
+- Smoke test 68/68 PASS (termasuk Patch Atlas) (termasuk regresi audit + mobile/desktop
   overflow 0, no page errors); klik semua tombol + 5 download terverifikasi
 - Draf submission SUBMISSION.md (arsitektur 35 / inovasi 25 / utility 25
   / demo 15) dan naskah video VIDEO-SCRIPT.md versi produk sekarang

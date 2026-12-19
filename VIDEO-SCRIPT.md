@@ -1,10 +1,12 @@
 # PatchCrew walkthrough script (record only on owner ACC, ~2 min)
 
-Updated 19 Dec 2026 after the total redesign, live auto-patch, and Proof
-Room. The old script predated all three and no longer matched the site.
+Updated 19 Dec 2026 after the Mission flight recorder, deep functional
+audit, and security audit. The previous script predated the recorder,
+which is now the first screen, so its opening no longer matched the site.
 
-1. (0:00) Run page, verdict area empty. "PatchCrew. Five agents work a
-   GitHub issue, and no claim renders without evidence."
+1. (0:00) Run page opens on the Mission flight recorder, six stages
+   empty. "PatchCrew. Five agents work a GitHub issue, every stage is
+   recorded, and no claim renders without evidence."
 2. (0:12) Load the seeded demo and run it. Planner sets criteria,
    Investigator executes the reproduction in the browser — point at the
    real check output, not a canned log.
@@ -24,8 +26,10 @@ Room. The old script predated all three and no longer matched the site.
    SHA-256 fingerprint manifest, VERIFY.md, results template. "A
    maintainer runs it in a disposable environment and imports the
    results back, labelled external. PatchCrew never auto-merges."
-7. (1:55) Close on the ledger: hash-chained entries, veto history in
-   the export. "Reviewers see what was rejected, not only what passed."
+7. (1:50) Back on Run: press Replay mission. The six stages replay
+   offline from the run record. "The whole mission replays from its
+   bundle — what changed, whether it applied exactly, and what proved
+   it. Reviewers see what was rejected, not only what passed."
 
 Recording notes: seeded demo first (deterministic, no network risk),
 live issue second with a pre-checked public issue so the GitHub API
