@@ -125,6 +125,54 @@ with sync_playwright() as pw:
     # share link prefill
     pg.goto(URL + "?issue=" + "https%3A%2F%2Fgithub.com%2Facme%2Fcsv%2Fissues%2F7")
     check("share link prefills issue", "acme/csv/issues/7" in pg.input_value("#issueUrl"))
+
+    # ---- deep audit regressions ----
+    check("mission recorder visible", pg.locator(".mstage").count() == 6 and "What changed? Did it apply?" in pg.inner_text("[data-page='run']"))
+    pg.goto(URL + "#bogus-page"); pg.wait_for_timeout(300)
+    check("invalid hash falls back to run", pg.locator("[data-page='run'].active").count() == 1)
+    pg.goto(URL); pg.fill("#issueUrl", "https://evil.example/github.com/acme/csv/issues/7")
+    pg.click("#fetchBtn"); pg.wait_for_timeout(300)
+    check("non-github host rejected", "Enter a public GitHub issue URL" in pg.inner_text("#urlErr"))
+    # results import with no candidate must be rejected, never marked pass
+    pg.click("#bottomNav [data-go='export']")
+    fake = {"schema":"patchcrew.verification-results/v1","repository":"acme/csv","baseSha":"","patchDigest":"x","reproduction":{"status":"pass"},"tests":{"status":"pass"}}
+    pg.set_input_files("#resultsFile", {"name":"r.json","mimeType":"application/json","buffer":json.dumps(fake).encode()})
+    pg.wait_for_timeout(400)
+    check("results without candidate rejected", "no candidate patch" in pg.inner_text("#resultsOut"))
+    # malicious bundle: javascript link + wrong types must not execute or crash
+    evil = {"app":"PatchCrew","verdict":"Verified — fake","pack":"# Triage pack - evil",
+      "evidence":[{"id":"EV-001","kind":"Files","source":"x.js:1","excerpt":123,"agent":"Planner","link":"javascript:window.__xss2=1","claimType":"fact"}],
+      "ledger":[{"t":"t","agent":"<img src=x onerror=window.__xss2=1>","type":"T","title":"t","prev":"p","hash":"h"}],
+      "gates":[],"mission":[{"stage":"input","status":"pass","detail":"frozen","at":"2026-12-19T12:00:00Z","hash":"abc"}]}
+    pg.click("#bottomNav [data-go='ledger']")
+    pg.set_input_files("#bundleFile", {"name":"evil.json","mimeType":"application/json","buffer":json.dumps(evil).encode()})
+    pg.wait_for_timeout(500)
+    check("malicious bundle no xss", pg.evaluate("window.__xss2||0") == 0 and pg.locator("#ledgerList img").count() == 0)
+    check("imported verdict labelled", "Imported" in pg.inner_text("#verdictTitle"))
+    check("mission restored from bundle", "frozen" in pg.inner_text("#missionGrid"))
+    pg.click("#bottomNav [data-go='evidence']"); pg.click("#evList .evrow"); pg.wait_for_timeout(300)
+    check("javascript drawer link hidden", not pg.locator("#drawerLink").is_visible())
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+    check("drawer escape closes", not pg.locator("#drawer").is_visible())
+    pg.fill("#evSearch", "zzz-no-match"); pg.wait_for_timeout(300)
+    check("evidence search empty state", "No evidence matches" in pg.inner_text("#evEmpty"))
+    # verifier hardening via exposed pure functions
+    hard = pg.evaluate(r"""() => {
+      const P = window.PatchCrewProof;
+      const files = {"src/a.js":"const x = 1;\n", "src/b.js":"const y = 2;\n", ".env":"SECRET=1\n"};
+      const env = P.applyDiff("diff --git a/.env b/.env\n--- a/.env\n+++ b/.env\n@@ -1 +1 @@\n-SECRET=1\n+SECRET=2\n", files);
+      const trav = P.applyDiff("diff --git a/x b/..\\evil.js\n--- a/x\n+++ b/..\\evil.js\n@@ -1 +1 @@\n-a\n+b\n", files);
+      const multi = P.applyDiff("diff --git a/src/a.js b/src/a.js\n--- a/src/a.js\n+++ b/src/a.js\n@@ -1 +1 @@\n-const x = 1;\n+const x = 2;\ndiff --git a/src/b.js b/src/b.js\n--- a/src/b.js\n+++ b/src/b.js\n@@ -1 +1 @@\n-const y = 2;\n+const y = ;\n", files);
+      const syn = multi.ok ? P.checkAllSyntax(multi) : {status:"apply-failed"};
+      return {envOk: env.ok, travOk: trav.ok, multiOk: multi.ok, syn: syn.status};
+    }""")
+    check("protected .env rejected", hard["envOk"] is False)
+    check("backslash traversal rejected", hard["travOk"] is False)
+    check("multi-file syntax checks all files", hard["multiOk"] is True and hard["syn"] == "fail")
+    # mission replay button works offline
+    pg.click("#bottomNav [data-go='run']"); pg.click("#missionReplayBtn"); pg.wait_for_timeout(1000)
+    check("mission replay highlights stage", pg.locator(".mstage.replaying").count() >= 1)
+    pg.wait_for_timeout(6000)
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)

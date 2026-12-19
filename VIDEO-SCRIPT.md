@@ -1,8 +1,33 @@
 # PatchCrew walkthrough script (record only on owner ACC, ~2 min)
-1. (0:00) Run page: "PatchCrew — five agents, every claim needs evidence."
-2. (0:15) Load seeded demo, run: Planner criteria, Investigator repro executes.
-3. (0:40) Verifier VETO on attempt 1 — show executed check output, repair loop.
-4. (1:00) Attempt 2 verified 3/3, gates table, evidence drawer EV-ids.
-5. (1:20) Ledger replay + hash chain; Export PR pack with veto history.
-6. (1:40) Live issue fetch: real tree, file:line citations, honest veto,
-   triage pack. "No invented patch. Human merges."
+
+Updated 19 Dec 2026 after the total redesign, live auto-patch, and Proof
+Room. The old script predated all three and no longer matched the site.
+
+1. (0:00) Run page, verdict area empty. "PatchCrew. Five agents work a
+   GitHub issue, and no claim renders without evidence."
+2. (0:12) Load the seeded demo and run it. Planner sets criteria,
+   Investigator executes the reproduction in the browser — point at the
+   real check output, not a canned log.
+3. (0:35) Attempt 1: Verifier VETO. Show the failed gate and the one
+   bounded repair loop opening. "A veto is a first-class event here,
+   not an error state."
+4. (0:55) Attempt 2 verified. Open Evidence: Proof Room master list,
+   six independent proof states. "Syntax passing never masquerades as
+   a proven fix — behaviour and repository tests stay visibly unproven
+   until they actually run."
+5. (1:15) Live mode: paste a real public issue. Base SHA pinned, repo
+   tree and candidate files read at that SHA, file:line citations,
+   auto-generated candidate patch from the deterministic rules.
+   Verdict reads "Patch candidate — not validated". Say that label out
+   loud; it is the honesty pitch.
+6. (1:40) Export page: verification handoff ZIP — candidate.patch,
+   SHA-256 fingerprint manifest, VERIFY.md, results template. "A
+   maintainer runs it in a disposable environment and imports the
+   results back, labelled external. PatchCrew never auto-merges."
+7. (1:55) Close on the ledger: hash-chained entries, veto history in
+   the export. "Reviewers see what was rejected, not only what passed."
+
+Recording notes: seeded demo first (deterministic, no network risk),
+live issue second with a pre-checked public issue so the GitHub API
+quota cannot stall the take. No claim in narration beyond what is on
+screen at that second.

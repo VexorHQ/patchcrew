@@ -64,6 +64,31 @@ confidence always ships with uncertainty. Video/submit pending owner ACC.
 `node --check app.js` and `PYTHONNOUSERSITE=0 python3 tests/smoke.py`
 (headless: seeded run, gates, saved runs, XSS guard, overflow, errors).
 
+## Mission flight recorder + deep audit (19 Dec 2026, with JarvisAI)
+One big visible leap instead of incremental features: the Run page now
+opens with a six-stage Mission flight recorder — Input frozen, Agents
+complete, Patch selected, Apply verified, Browser proof, Handoff ready.
+Each stage records status, detail, time and a hash-chained checksum as
+the run happens; "Replay mission" steps through the recorded stages
+offline (including from an imported bundle) without claiming any
+re-execution. The recorder answers the three judge questions on the
+first screen: what changed, did it apply exactly, what proves it.
+
+Deep functional + security audit in the same pass (smoke 61/61):
+candidate verdict now requires every pre-reproduction gate to pass
+(syntax is checked for every JS file in the diff, not just the first);
+stale live snapshots are invalidated when the input is edited; the
+pipeline can no longer wedge in a running state; issue URLs must be
+exactly github.com; model endpoints must be HTTPS (localhost excepted)
+with a warning that issue text and file excerpts are sent there;
+imported bundles/results are type-sanitized and size-capped, drawer
+links only open github.com, results cannot be imported without an
+exact candidate fingerprint match, protected paths now include .env,
+credentials, keys and .github/, backslash traversal and duplicate
+diff sections are rejected, and a CSP blocks inline/external scripts
+('unsafe-eval' is present only so the syntax gate can parse patched JS
+with the Function constructor — the code is compiled, never executed).
+
 ## Total redesign (19 Dec 2026, with JarvisAI)
 Graphite change-control console: one page, one job. The stacked proof deck above
 every page was dismantled — Run holds the decision (verdict + candidate identity +

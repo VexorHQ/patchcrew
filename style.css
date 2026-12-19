@@ -329,3 +329,27 @@ pre{font-family:var(--mono);font-size:12px;line-height:1.6;overflow:auto;backgro
   .journey span{flex-direction:column;gap:4px;flex:1}
   .journey i{display:none}
 }
+
+/* ---------- mission flight recorder ---------- */
+.mission{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin:0 0 16px}
+.mission-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.mission-head h2{font-size:18px;line-height:1.25;margin-top:5px}
+.mission-replay{flex:none;min-height:44px}
+.mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.mstage{border:1px solid var(--border-soft);border-left:4px solid #4A5866;border-radius:var(--radius);background:var(--inset);padding:11px 12px;min-width:0;transition:border-color .18s,background .18s,transform .18s}
+.mstage b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;line-height:1.35}
+.mstage .mstatus{display:block;font-family:var(--mono);font-size:10.5px;margin-top:5px;color:var(--amber)}
+.mstage small{display:block;color:var(--text-2);font-size:12px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+.mstage code{display:block;font-family:var(--mono);font-size:10.5px;color:var(--text-3);margin-top:6px;overflow-wrap:anywhere}
+.mstage.pass{border-left-color:var(--green)} .mstage.pass .mstatus{color:var(--green)}
+.mstage.blocked{border-left-color:var(--red)} .mstage.blocked .mstatus{color:var(--red)}
+.mstage.demo{border-left-color:var(--cyan)} .mstage.demo .mstatus{color:var(--cyan)}
+.mstage.running{border-left-color:var(--cyan)} .mstage.running .mstatus{color:var(--cyan)}
+.mstage.replaying{border-color:var(--lime);background:var(--surface-2);transform:translateY(-2px)}
+.mission-note{color:var(--text-2);font-size:13px;margin:12px 0 0}
+.mission-log{display:grid;gap:5px;margin-top:10px}
+.mission-log div{font-family:var(--mono);font-size:11px;color:var(--text-2);background:var(--inset);border:1px solid var(--border-soft);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}
+.mission-log div.replaying{border-color:var(--lime);color:var(--text)}
+@media(min-width:640px){.mission-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.mission-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.mstage b{font-size:10.5px}}
+@media(max-width:359px){.mission-head{flex-direction:column}.mission-replay{width:100%}}

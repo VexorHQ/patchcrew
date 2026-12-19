@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PatchCrew — Verify this exact patch</title>
 <meta name="description" content="Five agents turn a GitHub issue into an evidence-gated patch candidate and an exact verification handoff.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.github.com https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -50,6 +51,17 @@
     <span data-journey="verify"><b>4</b>Verify</span><i></i>
     <span data-journey="handoff"><b>5</b>Handoff</span>
   </div>
+
+  <section class="mission" aria-label="Mission flight recorder">
+    <div class="mission-head">
+      <div><small class="eyebrow">Mission flight recorder</small>
+      <h2>What changed? Did it apply? What proves it?</h2></div>
+      <button class="btn mission-replay" id="missionReplayBtn" type="button">Replay mission</button>
+    </div>
+    <div class="mission-grid" id="missionGrid"></div>
+    <p class="mission-note" id="missionNote">No mission recorded yet — run the seeded proof or a live issue. Every stage records its status and checksum; replay works offline from the recorded run.</p>
+    <div class="mission-log" id="missionLog" aria-live="polite"></div>
+  </section>
 
   <div class="verdict" id="verdict" aria-live="polite">
     <div class="verdict-main">
@@ -102,7 +114,7 @@
       <input id="modelName" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
       <label for="modelKey">API key — kept in memory only, sent only to the endpoint above, never stored</label>
       <input id="modelKey" type="password" placeholder="sk-…" autocomplete="off">
-      <p class="muted">No key? Deterministic auto-patch rules still run. PatchCrew never embeds a key in this page.</p>
+      <p class="muted">No key? Deterministic auto-patch rules still run. PatchCrew never embeds a key in this page. If you add a key, the issue text and excerpts of inspected files are sent to the endpoint above — use an HTTPS endpoint you trust (plain HTTP is rejected, except localhost).</p>
     </details>
 
     <label for="diffText">Optional: paste your own candidate diff instead (overrides auto-patch)</label>
