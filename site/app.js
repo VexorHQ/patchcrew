@@ -1,19 +1,21 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const PAGES=[["run","Run"],["pipeline","Pipeline"],["evidence","Evidence"],["ledger","Ledger"],["export","Export"]];
-const AGENTS=[["Planner","PlanArtifact"],["Investigator","EvidenceArtifact"],["Implementer","DiffArtifact"],["Verifier","VerdictArtifact"],["Reporter","PackArtifact"]];
+const PAGE_ICONS={run:'<path d="M6 4l14 8-14 8z"/>',pipeline:'<circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/><path d="M7.4 12h2.2M14.4 12h2.2"/>',evidence:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',ledger:'<path d="M5 4h14v16H5z"/><path d="M9 4v16M12.5 9h3.5M12.5 13h3.5"/>',export:'<path d="M12 15V4M7.5 8L12 3.5 16.5 8"/><path d="M5 15v5h14v-5"/>'};
+const AGENTS=[["Planner","PlanArtifact","Plan"], ["Investigator","EvidenceArtifact","Inspect"],["Implementer","DiffArtifact","Patch"],["Verifier","VerdictArtifact","Verify"],["Reporter","PackArtifact","Report"]];
+const AGENT_ICONS=['<path d="M5 5h14M5 12h9M5 19h6"/><path d="M16.5 15.5l2 2 3.5-4"/>','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>','<path d="M14.5 5.5a4 4 0 0 0-5.2 5L4 15.8V20h4.2l5.3-5.3a4 4 0 0 0 5-5.2l-2.8 2.8-2.4-.6-.6-2.4z"/>','<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/>','<path d="M6 3h9l3 3v15H6z"/><path d="M15 3v3h3M9 12h6M9 16h6"/>'];
 let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[]};
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markStart(a){state.agentStart[a]=performance.now()}
 function markDone(a){if(state.agentStart[a])state.timings[a]=Math.round(performance.now()-state.agentStart[a])}
-function nav(el){el.innerHTML=PAGES.map(([id,l])=>`<button data-go="${id}" class="${id==="run"?"on":""}">${l}</button>`).join("")}
+function nav(el){el.innerHTML=PAGES.map(([id,l])=>`<button data-go="${id}" class="${id==="run"?"on":""}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICONS[id]}</svg><span>${l}</span></button>`).join("")}
 nav($("#nav"));nav($("#bottomNav"));
-function go(id){$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));location.hash=id}
+function go(id){$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));location.hash=id;window.scrollTo({top:0})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
-function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");setTimeout(()=>e.classList.add("hidden"),2200)}
-function rail(states){$("#rail").innerHTML=AGENTS.map(([n,t],i)=>`<div class="node ${states[i]||""}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><b>${n}</b><span class="st">${states[i]||"queued"}</span><br><small>${t}</small></div>`).join("")}
+let toastTimer;function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.add("hidden"),2200)}
+function rail(states){$("#rail").innerHTML=AGENTS.map(([n,t,short],i)=>`<div class="node ${states[i]||""}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${AGENT_ICONS[i]}</svg><b>${short}</b><span class="st">${states[i]||"queued"}</span><small>${t}</small></div>`).join("")}
 rail([]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function setVerdict(v,sub,conf,unc){state.verdict=v;$("#verdictTitle").textContent=v;$("#verdictSub").textContent=sub;$("#topPill").textContent=v.split(" ")[0];$("#confVal").textContent=conf;$("#uncVal").textContent=unc;$("#verdict").className="verdict "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"")}
+function setVerdict(v,sub,conf,unc){state.verdict=v;$("#verdictTitle").textContent=v;$("#verdictSub").textContent=sub;const pill=$("#topPill");pill.textContent=v.split(" ")[0];pill.className="pill "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"");$("#confVal").textContent=conf;$("#uncVal").textContent=unc;$("#verdict").className="verdict "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"")}
 function addEvidence(kind,source,excerpt,agent,link,claimType){const ev={id:"EV-"+String(state.evidence.length+1).padStart(3,"0"),kind,source,excerpt,agent,link:link||"",claimType:claimType||"fact",capturedAt:new Date().toISOString()};state.evidence.push(ev);renderEvidence();return ev}
 function evBtn(ev){const i=state.evidence.indexOf(ev);return `<button class="evlink" data-ev="${i}">${esc(ev.id)} · ${esc(ev.source)}</button>`}
 function artifact(agent,type,title,body,evs,conf,unc,extra=""){const d=document.createElement("article");d.className="art";markDone(agent);d.innerHTML=`<span class="type">${esc(type)} · ${esc(agent)}${state.timings[agent]?" · "+state.timings[agent]+" ms":""}</span><h3>${esc(title)}</h3><p>${esc(body)}</p>${extra}<div>${evs.map(evBtn).join("")||'<span class="err">No evidence — claim blocked</span>'}</div><div class="meter"><i style="width:${conf}%"></i></div><small class="muted">confidence ${conf}% · uncertainty: ${esc(unc)}</small>`;$("#artifacts").appendChild(d);$("#pipeEmpty").classList.add("hidden");log(agent,type,title)}
@@ -23,7 +25,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!
 $("#drawerClose").onclick=()=>$("#drawer").classList.add("hidden");
 $("#drawerCopy").onclick=()=>{navigator.clipboard.writeText($("#drawerBody").textContent);toast("Evidence copied")};
 let evFilter="All";
-function renderEvidence(){const kinds=["All","Files","Commands","Checks","Claims"];$("#evFilters").innerHTML=kinds.map(k=>`<button class="btn ghost" data-f="${k}">${k}</button>`).join("");
+function renderEvidence(){const kinds=["All","Files","Commands","Checks","Claims"];$("#evFilters").innerHTML=kinds.map(k=>`<button class="chip${k===evFilter?" on":""}" data-f="${k}">${k}</button>`).join("");
 const list=state.evidence.filter(e=>evFilter==="All"||e.kind===evFilter);
 $("#evList").innerHTML=list.map(e=>`<button class="evrow" data-ev="${state.evidence.indexOf(e)}"><b>${esc(e.id)} · ${esc(e.kind)}</b> · ${esc(e.agent)} · ${esc(e.claimType)}<br><code>${esc(e.source)}</code><br><span class="muted">${esc(e.excerpt.slice(0,140))}</span></button>`).join("");
 $("#evEmpty").classList.toggle("hidden",state.evidence.length>0)}
