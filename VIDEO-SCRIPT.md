@@ -35,3 +35,11 @@ Recording notes: seeded demo first (deterministic, no network risk),
 live issue second with a pre-checked public issue so the GitHub API
 quota cannot stall the take. No claim in narration beyond what is on
 screen at that second.
+
+## Recorded v2 (19 Dec 2026, after smooth-animation fix)
+66s, 1920x1080, Kokoro af_heart narration, burned-in + soft captions,
+title/end cards, loudness-normalized. Segments: Atlas, seeded run,
+Verifier veto -> repair, Dissent Ledger + Claim Contract, Proof Room,
+verification handoff, mission replay. Live-issue segment still not
+recorded: GitHub API quota was exhausted and the VM browser cannot
+reach api.github.com; narration makes no live-run claim.
