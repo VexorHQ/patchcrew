@@ -944,3 +944,291 @@ details[open]>summary.rulesum::after{transform:rotate(225deg)}
   input.shake,textarea.shake,.btn:disabled::after,.err:not(:empty),.warn:not(.hidden){animation:none!important}
   input:focus,textarea:focus,label.field-label.is-focus{transform:none}
 }
+
+/* ============================================================
+   GRAPHITE VECTOR MOTION — every simple animation redone
+   (19 Dec 2026, JarvisAI gpt-6.1-sol + animate / emil-design-eng
+   / animation-performance skills).
+   JarvisAI direction: no basic fades — every transition has a
+   direction, a shaped (clip-path) reveal, a short overshoot and
+   a settle. Shared-axis page travel, staggered shaped cards,
+   cut-corner Atlas nodes, capsule slugs with squash, verdict
+   stamp, spring drawer/toast. Transform/opacity/clip-path lead;
+   perspective 700–1100px, rotate 1–5deg; keyboard switches and
+   prefers-reduced-motion stay instant/off. This layer replaces
+   pageIn/panelIn/nodeFloat/rise/flowLight/atlasPulse as the
+   final word on every surface below.
+   ============================================================ */
+:root{
+  --gv-micro:160ms; --gv-ui:260ms; --gv-state:380ms;
+  --gv-structural:540ms; --gv-page:620ms; --gv-stagger:46ms;
+  --gv-out:cubic-bezier(.22,1,.36,1);
+  --gv-spring:cubic-bezier(.16,1.22,.3,1);
+  --gv-snap:cubic-bezier(.34,1.56,.64,1);
+  --dir:1;
+}
+@media(max-width:640px){:root{--gv-stagger:27ms;--gv-page:500ms}}
+body[data-dir="-1"]{--dir:-1}
+
+/* ---- page: shared-axis travel + leading-edge shaped reveal ---- */
+.page.active{animation:gvPage var(--gv-page) var(--gv-out) both;transform-origin:50% 0}
+@keyframes gvPage{
+  0%{opacity:0;transform:perspective(1000px) translateX(calc(var(--dir)*44px)) translateY(10px) rotateY(calc(var(--dir)*-2.2deg)) scale(.982);
+     clip-path:polygon(0 0,72% 0,100% 14%,100% 100%,0 100%)}
+  55%{opacity:1;clip-path:polygon(0 0,100% 0,100% 0,100% 100%,0 100%)}
+  78%{transform:perspective(1000px) translateX(calc(var(--dir)*-4px)) rotateY(calc(var(--dir)*.35deg)) scale(1.0015)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.page.active>*{animation:gvChild var(--gv-structural) var(--gv-spring) backwards;
+  animation-delay:calc(var(--i,0)*var(--gv-stagger))}
+@keyframes gvChild{
+  0%{opacity:0;transform:perspective(900px) translateY(26px) translateX(calc(var(--dir)*14px)) rotateX(3.2deg) scale(.978);
+     clip-path:inset(0 0 82% 0 round 18px)}
+  60%{opacity:1;clip-path:inset(0 0 0 0 round 18px)}
+  82%{transform:perspective(900px) translateY(-2.5px) rotateX(-.6deg) scale(1.002)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 18px)}}
+.pagehead h1{animation:gvTitle .68s var(--gv-out) backwards}
+@keyframes gvTitle{
+  0%{opacity:0;transform:translateX(calc(var(--dir)*30px));clip-path:inset(0 100% 0 0)}
+  65%{opacity:1;clip-path:inset(0 0 0 0)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+.pagehead .eyebrow{animation:gvEyebrow .5s var(--gv-spring) backwards}
+@keyframes gvEyebrow{0%{opacity:0;transform:translateY(-8px) scale(.92);letter-spacing:.34em}
+  100%{opacity:1;transform:none}}
+body.kbd-nav .page.active,body.kbd-nav .page.active>*,
+body.kbd-nav .pagehead h1,body.kbd-nav .pagehead .eyebrow{animation:none!important}
+
+/* ---- shaped cards: cut-corner reveal, weighted hover/press ---- */
+.card,.featurepanel,.mission,.atlas,.verdict,.candidatebar,.proofdeck,
+.dissent-card,.cf-card,.scenario-card,.contract-item,.art,.handoff{
+  animation:gvCard var(--gv-structural) var(--gv-spring) backwards;
+  animation-delay:calc(var(--i,0)*var(--gv-stagger));
+  transition:transform var(--gv-state) var(--gv-spring),border-color .22s ease}
+@keyframes gvCard{
+  0%{opacity:0;transform:perspective(950px) translateY(24px) rotateX(3.6deg) scale(.976);
+     clip-path:polygon(0 0,calc(100% - 46px) 0,100% 46px,100% 100%,46px 100%,0 calc(100% - 46px))}
+  62%{opacity:1;clip-path:polygon(0 0,100% 0,100% 0,100% 100%,0 100%,0 100%)}
+  84%{transform:perspective(950px) translateY(-3px) rotateX(-.7deg) scale(1.0025)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
+@media(hover:hover){
+  .card:hover,.featurepanel:hover,.dissent-card:hover,.cf-card:hover,.scenario-card:hover,.art:hover{
+    transform:perspective(950px) translateY(-5px) rotateX(1.15deg) scale(1.004);border-color:#4A5C6E}
+  .contract-item:hover{transform:perspective(800px) translateX(5px) rotateY(-1.4deg);border-color:#4A5C6E}
+}
+.dissent-card:active,.cf-card:active,.scenario-card:active,.contract-item:active{
+  transform:scale(.982);transition-duration:.1s}
+
+/* ---- rows: ledger/evidence/proof/gates stagger in shaped ---- */
+.evrow,.ledrow,.proofrow,.gate,.reviewrow,.rail .node,.mstage,.chip,.evlink,.atlas-chip{
+  animation:gvRow var(--gv-state) var(--gv-spring) backwards;
+  animation-delay:calc(var(--i,0)*var(--gv-stagger));
+  transition:transform var(--gv-ui) var(--gv-spring),border-color .2s ease,background-color .2s ease}
+@keyframes gvRow{
+  0%{opacity:0;transform:perspective(800px) translateX(calc(var(--dir)*26px)) translateY(8px) rotateY(calc(var(--dir)*-3deg)) scale(.97);
+     clip-path:inset(0 0 0 88% round 12px)}
+  58%{opacity:1;clip-path:inset(0 0 0 0 round 12px)}
+  84%{transform:perspective(800px) translateX(calc(var(--dir)*-2px)) scale(1.003)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 12px)}}
+@media(hover:hover){
+  .evrow:hover,.proofrow:hover,.mstage:hover,.rail .node:hover{
+    transform:perspective(800px) translateY(-3px) rotateX(1.6deg) scale(1.008);border-color:#4A5C6E}
+  .chip:hover,.evlink:hover{transform:translateY(-2px) scale(1.05)}
+}
+.evrow:active,.proofrow:active,.chip:active,.evlink:active{transform:scale(.96);transition-duration:.09s}
+.proofrow strong{animation:gvStampIn .46s var(--gv-snap) backwards;
+  animation-delay:calc(var(--i,0)*var(--gv-stagger) + 130ms)}
+@keyframes gvStampIn{0%{opacity:0;transform:scale(1.7) rotate(-5deg)}
+  62%{opacity:1;transform:scale(.94) rotate(1deg)}100%{opacity:1;transform:none}}
+.mstage.replaying{animation:gvReplay .62s var(--gv-spring) both}
+@keyframes gvReplay{0%{transform:translateY(0) scale(1)}
+  42%{transform:perspective(800px) translateY(-9px) rotateX(2.4deg) scale(1.035)}
+  72%{transform:translateY(1.5px) scale(.997)}100%{transform:translateY(-4px) scale(1.012)}}
+.rail .node{transform-origin:50% 100%}
+.rail .node svg{transition:transform var(--gv-state) var(--gv-snap)}
+@media(hover:hover){.rail .node:hover svg{transform:translateY(-3px) scale(1.22) rotate(-4deg)}}
+
+/* ---- Atlas: cut-corner shaped nodes, capsule slug, gap stall ---- */
+.atlas-node{
+  clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px));
+  border-radius:0!important;
+  filter:drop-shadow(0 16px 26px rgba(0,0,0,.42));
+  animation:gvNode .66s var(--gv-spring) backwards;animation-delay:var(--d,0ms);
+  transition:transform var(--gv-state) var(--gv-spring),filter var(--gv-state) ease,border-color .2s ease}
+@keyframes gvNode{
+  0%{opacity:0;transform:perspective(900px) translateY(34px) rotateX(7deg) scale(.94);
+     clip-path:polygon(0 0,calc(100% - 64px) 0,100% 64px,100% 100%,64px 100%,0 calc(100% - 64px))}
+  58%{opacity:1;transform:perspective(900px) translateY(-5px) rotateX(-1.6deg) scale(1.012)}
+  80%{transform:perspective(900px) translateY(2px) rotateX(.7deg) scale(.998)}
+  100%{opacity:1;transform:none;
+     clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}}
+@media(hover:hover){.atlas-node:hover{
+  transform:perspective(900px) translateY(-7px) rotateX(2.2deg) scale(1.016);
+  filter:drop-shadow(0 26px 34px rgba(0,0,0,.5)) drop-shadow(0 0 14px rgba(199,244,100,.16))}}
+.atlas-node:active{transform:perspective(900px) translateY(2px) scale(.982);transition-duration:.1s}
+.atlas-node.sel{transform:perspective(900px) translateY(-4px) scale(1.01);
+  filter:drop-shadow(0 22px 32px rgba(0,0,0,.48)) drop-shadow(0 0 18px rgba(199,244,100,.28))}
+.atlas-dot{border-radius:4px!important;transform:rotate(45deg)!important;
+  transition:transform var(--gv-state) var(--gv-snap),background-color .2s ease}
+.atlas-node.sel .atlas-dot{animation:gvBolt 1.9s var(--gv-out) infinite}
+@keyframes gvBolt{0%,100%{transform:rotate(45deg) scale(1)}
+  50%{transform:rotate(225deg) scale(1.28)}}
+.atlas-edge{animation:gvEdge .58s var(--gv-spring) backwards;animation-delay:var(--d,0ms)}
+@keyframes gvEdge{0%{opacity:0;transform:scaleY(.3)}62%{opacity:1;transform:scaleY(1.06)}
+  100%{opacity:1;transform:none}}
+.atlas-wire i{width:8px!important;height:18px!important;margin-left:-4px!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,#EFFFC9,var(--lime) 55%,#8FC53E)!important;
+  box-shadow:0 0 16px rgba(199,244,100,.8),0 10px 14px -6px rgba(199,244,100,.55);
+  animation:gvSlugY 2.5s cubic-bezier(.45,.02,.3,1) infinite}
+@keyframes gvSlugY{
+  0%{top:-10px;opacity:0;transform:scaleY(.55) scaleX(1.25)}
+  14%{opacity:1;transform:scaleY(1.22) scaleX(.88)}
+  48%{transform:scaleY(.9) scaleX(1.06)}
+  80%{opacity:1;transform:scaleY(1.14) scaleX(.92)}
+  100%{top:34px;opacity:0;transform:scaleY(.6) scaleX(1.2)}}
+.atlas-edge.gap .atlas-wire i{height:14px!important;
+  background:linear-gradient(180deg,#FFD2D2,var(--red) 60%,#B23A3A)!important;
+  box-shadow:0 0 14px rgba(242,109,109,.75);
+  animation:gvSlugGapY 2.5s cubic-bezier(.45,.02,.3,1) infinite}
+@keyframes gvSlugGapY{
+  0%{top:-8px;opacity:0;transform:scaleY(.55) scaleX(1.25)}
+  22%{top:12px;opacity:1;transform:scaleY(.72) scaleX(1.3)}
+  34%{top:8px;transform:scaleY(1.08) scaleX(.94)}
+  48%{top:12px;transform:scaleY(.86) scaleX(1.14)}
+  78%{top:12px;opacity:.95}
+  100%{top:12px;opacity:0;transform:scaleY(.7) scaleX(1.2)}}
+.atlas-detail,.atlas-gaps{animation:gvUnfold .56s var(--gv-spring) backwards;transform-origin:50% 0}
+@keyframes gvUnfold{
+  0%{opacity:0;transform:perspective(900px) rotateX(-11deg) translateY(-14px) scale(.985);
+     clip-path:inset(0 0 78% 0 round 18px)}
+  62%{opacity:1;clip-path:inset(0 0 0 0 round 18px)}
+  84%{transform:perspective(900px) rotateX(1.4deg) translateY(2px)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 18px)}}
+.atlas-live i{border-radius:3px;animation:gvBolt 2.2s var(--gv-out) infinite}
+@media(min-width:900px){
+  .atlas-edge{animation-name:gvEdgeX}
+  @keyframes gvEdgeX{0%{opacity:0;transform:scaleX(.3)}62%{opacity:1;transform:scaleX(1.06)}
+    100%{opacity:1;transform:none}}
+  .atlas-wire i{width:18px!important;height:8px!important;margin:-4px 0 0!important;
+    background:linear-gradient(90deg,#EFFFC9,var(--lime) 55%,#8FC53E)!important;
+    animation:gvSlugX 2.5s cubic-bezier(.45,.02,.3,1) infinite}
+  @keyframes gvSlugX{
+    0%{left:-10px;opacity:0;transform:scaleX(.55) scaleY(1.25)}
+    14%{opacity:1;transform:scaleX(1.22) scaleY(.88)}
+    48%{transform:scaleX(.9) scaleY(1.06)}
+    80%{opacity:1;transform:scaleX(1.14) scaleY(.92)}
+    100%{left:44px;opacity:0;transform:scaleX(.6) scaleY(1.2)}}
+  .atlas-edge.gap .atlas-wire i{width:14px!important;height:8px!important;
+    background:linear-gradient(90deg,#FFD2D2,var(--red) 60%,#B23A3A)!important;
+    animation:gvSlugGapX 2.5s cubic-bezier(.45,.02,.3,1) infinite}
+  @keyframes gvSlugGapX{
+    0%{left:-8px;opacity:0;transform:scaleX(.55) scaleY(1.25)}
+    22%{left:16px;opacity:1;transform:scaleX(.72) scaleY(1.3)}
+    34%{left:12px;transform:scaleX(1.08) scaleY(.94)}
+    48%{left:16px;transform:scaleX(.86) scaleY(1.14)}
+    78%{left:16px;opacity:.95}
+    100%{left:16px;opacity:0;transform:scaleX(.7) scaleY(1.2)}}
+}
+
+/* ---- verdict stamp, confidence meter, badges ---- */
+.verdict.stamp{animation:gvVerdict .62s var(--gv-spring) both}
+@keyframes gvVerdict{
+  0%{transform:perspective(950px) translateY(-16px) rotateX(5deg) scale(1.025)}
+  46%{transform:perspective(950px) translateY(3px) rotateX(-1.2deg) scale(.996)}
+  72%{transform:translateY(-1.5px) scale(1.002)}100%{transform:none}}
+.verdict.stamp .conf b{animation:gvStampIn .52s var(--gv-snap) both}
+.pill,.badge,.fp-badge,.atlas-live{animation:gvBadge .44s var(--gv-snap) backwards}
+@keyframes gvBadge{0%{opacity:0;transform:translateY(-7px) scale(.8) rotate(-2.5deg)}
+  64%{opacity:1;transform:translateY(1px) scale(1.06) rotate(.6deg)}
+  100%{opacity:1;transform:none}}
+.meter{overflow:hidden}
+.meter i{transform-origin:left center;animation:gvMeter .9s var(--gv-out) backwards}
+@keyframes gvMeter{0%{transform:scaleX(0)}62%{transform:scaleX(1.04)}100%{transform:scaleX(1)}}
+
+/* ---- journey: shaped steps + flowing connector ---- */
+.journey span{animation:gvJourney .5s var(--gv-spring) backwards;
+  animation-delay:calc(var(--i,0)*70ms)}
+@keyframes gvJourney{0%{opacity:0;transform:translateY(14px) scale(.86)}
+  64%{opacity:1;transform:translateY(-2.5px) scale(1.05)}100%{opacity:1;transform:none}}
+.journey b{clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+  border-radius:0;transition:transform var(--gv-state) var(--gv-snap),background-color .22s ease,color .22s ease}
+.journey span.current b{animation:gvJourneyPulse 1.8s var(--gv-out) infinite}
+@keyframes gvJourneyPulse{0%,100%{transform:scale(1.2) rotate(0)}
+  50%{transform:scale(1.34) rotate(10deg)}}
+.journey span.done b{transform:scale(1.08) rotate(-6deg)}
+.journey i{height:3px;border-radius:99px}
+.journey i::after{transition:transform .55s var(--gv-spring)}
+
+/* ---- buttons: sheen sweep + weighted press (nav pill kept) ---- */
+.btn{transition:transform var(--gv-ui) var(--gv-spring),border-color .2s ease,background-color .2s ease}
+.btn::before{content:"";position:absolute;inset:-40% auto -40% -30%;width:42%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent);
+  transform:translateX(-160%) skewX(-18deg);pointer-events:none}
+@media(hover:hover){
+  .btn:hover{transform:perspective(700px) translateY(-3px) rotateX(2.4deg) scale(1.015)}
+  .btn:hover::before{transform:translateX(430%) skewX(-18deg);
+    transition:transform .62s var(--gv-out)}
+}
+.btn:active{transform:translateY(1.5px) scale(.962);transition-duration:.09s}
+.btn.primary{animation:gvPrimary 2.6s var(--gv-out) infinite}
+@keyframes gvPrimary{0%,100%{filter:drop-shadow(0 6px 16px rgba(199,244,100,.14))}
+  50%{filter:drop-shadow(0 10px 24px rgba(199,244,100,.34))}}
+
+/* ---- drawer / toast: spring shaped entrances ---- */
+.drawer:not(.hidden){animation:gvDrawer .58s var(--gv-spring) both;transform-origin:50% 100%}
+@keyframes gvDrawer{
+  0%{opacity:0;transform:perspective(900px) translateY(72px) rotateX(6deg) scale(.96);
+     clip-path:inset(0 0 72% 0 round 22px)}
+  58%{opacity:1;clip-path:inset(0 0 0 0 round 22px)}
+  82%{transform:perspective(900px) translateY(-5px) rotateX(-1deg) scale(1.004)}
+  100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 22px)}}
+.toast:not(.hidden){animation:gvToast .52s var(--gv-snap) both}
+@keyframes gvToast{
+  0%{opacity:0;transform:translateX(-50%) translateY(30px) scale(.86) rotate(-1.6deg)}
+  58%{opacity:1;transform:translateX(-50%) translateY(-4px) scale(1.04) rotate(.5deg)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+
+/* ---- form: underline sweep, shaped focus, accordion children ---- */
+label.field-label{position:relative}
+label.field-label::after{content:"";position:absolute;left:0;bottom:-3px;height:2px;width:100%;
+  border-radius:99px;background:linear-gradient(90deg,var(--lime),transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform .34s var(--gv-spring)}
+label.field-label.is-focus::after{transform:scaleX(1)}
+input:focus,textarea:focus{transform:perspective(800px) translateY(-2px) rotateX(.8deg) scale(1.004)}
+.acc-body>*{animation:gvRow var(--gv-state) var(--gv-spring) backwards;
+  animation-delay:calc(var(--i,0)*36ms)}
+.err:not(:empty),.warn:not(.hidden){animation:gvUnfold .44s var(--gv-spring) both;transform-origin:50% 0}
+
+/* ---- pack / pre reveal, logo stroke draw, top bar ---- */
+.pack,pre#manifestPreview{animation:gvPack .6s var(--gv-out) backwards}
+@keyframes gvPack{0%{opacity:0;clip-path:inset(0 0 88% 0 round 14px);transform:translateY(10px)}
+  100%{opacity:1;clip-path:inset(0 0 0 0 round 14px);transform:none}}
+.top{animation:gvTop .56s var(--gv-spring) backwards}
+@keyframes gvTop{0%{transform:translateY(-110%)}68%{transform:translateY(2.5px)}100%{transform:none}}
+.logo svg path,.brand svg path{stroke-dasharray:60;stroke-dashoffset:60;
+  animation:gvLogoDraw 1.15s var(--gv-out) .15s forwards}
+@keyframes gvLogoDraw{to{stroke-dashoffset:0}}
+.logo svg rect,.brand svg rect{transform-origin:center;animation:gvLogoBox .7s var(--gv-spring) backwards}
+@keyframes gvLogoBox{0%{opacity:0;transform:scale(.7) rotate(-7deg)}
+  100%{opacity:1;transform:none}}
+
+/* ---- kill switches: keyboard + reduced motion, everything ---- */
+body.kbd-nav .page.active>*,body.kbd-nav .card,body.kbd-nav .art{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+  .page.active,.page.active>*,.pagehead h1,.pagehead .eyebrow,
+  .card,.featurepanel,.mission,.atlas,.verdict,.candidatebar,.proofdeck,
+  .dissent-card,.cf-card,.scenario-card,.contract-item,.art,.handoff,
+  .evrow,.ledrow,.proofrow,.proofrow strong,.gate,.reviewrow,.rail .node,.mstage,.chip,.evlink,
+  .atlas-node,.atlas-edge,.atlas-detail,.atlas-gaps,.atlas-wire i,.atlas-live i,
+  .atlas-node.sel .atlas-dot,.verdict.stamp,.verdict.stamp .conf b,
+  .pill,.badge,.fp-badge,.atlas-live,.meter i,.journey span,.journey span.current b,
+  .btn.primary,.drawer:not(.hidden),.toast:not(.hidden),.acc-body>*,
+  .err:not(:empty),.warn:not(.hidden),.pack,pre#manifestPreview,.top,
+  .logo svg path,.brand svg path,.logo svg rect,.brand svg rect{animation:none!important}
+  .logo svg path,.brand svg path{stroke-dashoffset:0}
+  .card:hover,.featurepanel:hover,.dissent-card:hover,.cf-card:hover,.scenario-card:hover,
+  .art:hover,.contract-item:hover,.evrow:hover,.proofrow:hover,.mstage:hover,
+  .atlas-node:hover,.btn:hover,input:focus,textarea:focus{transform:none!important}
+  .btn::before,label.field-label::after{display:none}
+}
+.page.active>.card,.page.active>.featurepanel,.page.active>.mission,.page.active>.atlas,
+.page.active>.verdict,.page.active>.candidatebar,.page.active>.proofdeck{animation-name:gvCard}

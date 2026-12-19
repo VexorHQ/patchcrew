@@ -14,14 +14,14 @@ function moveNavPills(instant){$$("#nav,#bottomNav").forEach(el=>{const pill=el.
 requestAnimationFrame(()=>moveNavPills(true));
 window.addEventListener("resize",()=>moveNavPills(true));
 window.addEventListener("orientationchange",()=>setTimeout(()=>moveNavPills(true),80));
-function go(id){if(!PAGES.some(p=>p[0]===id))id="run";$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));moveNavPills(document.body.classList.contains("kbd-nav"));if(location.hash!=="#"+id)location.hash=id;window.scrollTo({top:0})}
+let curPage="run";function go(id){if(!PAGES.some(p=>p[0]===id))id="run";const from=PAGES.findIndex(p=>p[0]===curPage),to=PAGES.findIndex(p=>p[0]===id);if(id===curPage&&document.querySelector(`[data-page="${id}"].active`)){moveNavPills(true);return}document.body.dataset.dir=to<from?"-1":"1";curPage=id;$$(".page").forEach(p=>{p.classList.toggle("active",p.dataset.page===id);if(p.dataset.page===id)[...p.children].forEach((c,i)=>c.style.setProperty("--i",Math.min(i,11)))});$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));moveNavPills(document.body.classList.contains("kbd-nav"));if(location.hash!=="#"+id)location.hash=id;window.scrollTo({top:0})}
 window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 let toastTimer;function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.add("hidden"),2200)}
 function rail(states){$("#rail").innerHTML=AGENTS.map(([n,t,short],i)=>`<div class="node ${states[i]||""}" title="${n}"><svg viewBox="0 0 24 24" aria-hidden="true">${AGENT_ICONS[i]}</svg><b>${short}</b><span class="st">${states[i]||"queued"}</span><small>${t}</small></div>`).join("")}
 rail([]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function setVerdict(v,sub,conf,unc){state.verdict=v;if(typeof renderProof==="function")setTimeout(renderProof,0);$("#verdictTitle").textContent=v;$("#verdictSub").textContent=sub;const pill=$("#topPill");pill.textContent=v.split(" ")[0];pill.className="pill "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"");$("#confVal").textContent=conf;$("#uncVal").textContent=unc;$("#verdict").className="verdict "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"")}
+function setVerdict(v,sub,conf,unc){state.verdict=v;if(typeof renderProof==="function")setTimeout(renderProof,0);$("#verdictTitle").textContent=v;$("#verdictSub").textContent=sub;const pill=$("#topPill");pill.textContent=v.split(" ")[0];pill.className="pill "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"");$("#confVal").textContent=conf;$("#uncVal").textContent=unc;const vd=$("#verdict");vd.className="verdict "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"");vd.classList.remove("stamp");void vd.offsetWidth;vd.classList.add("stamp")}
 function addEvidence(kind,source,excerpt,agent,link,claimType){const ev={id:"EV-"+String(state.evidence.length+1).padStart(3,"0"),kind,source,excerpt,agent,link:link||"",claimType:claimType||"fact",capturedAt:new Date().toISOString()};state.evidence.push(ev);renderEvidence();return ev}
 function evBtn(ev){const i=state.evidence.indexOf(ev);return `<button class="evlink" data-ev="${i}">${esc(ev.id)} · ${esc(ev.source)}</button>`}
 function artifact(agent,type,title,body,evs,conf,unc,extra=""){const d=document.createElement("article");d.className="art";markDone(agent);d.innerHTML=`<span class="type">${esc(type)} · ${esc(agent)}${state.timings[agent]?" · "+state.timings[agent]+" ms":""}</span><h3>${esc(title)}</h3><p>${esc(body)}</p>${extra}<div>${evs.map(evBtn).join("")||'<span class="err">No evidence — claim blocked</span>'}</div><div class="meter"><i style="width:${conf}%"></i></div><small class="muted">confidence ${conf}% · uncertainty: ${esc(unc)}</small>`;$("#artifacts").appendChild(d);$("#pipeEmpty").classList.add("hidden");log(agent,type,title);recordHandoff(agent,type,title)}
@@ -1272,3 +1272,10 @@ window.PatchCrewProof={atlasGraph,renderAtlas,proofRows,manifestObject,verifyMd,
 renderProof();
 
 renderSavedRuns();if(location.hash)go(location.hash.slice(1));
+
+// Graphite Vector stagger: dynamic rows/cards get --i for shaped entrances
+(function(){const SEL=".art,.evrow,.ledrow,.proofrow,.gate,.dissent-card,.cf-card,.scenario-card,.contract-item,.mstage,.chip,.handoff,.reviewrow,.rail .node";
+function stamp(root){(root.querySelectorAll?root:document).querySelectorAll(SEL).forEach(el=>{const sib=[...el.parentElement.children].filter(c=>c.matches(SEL));el.style.setProperty("--i",Math.min(sib.indexOf(el),11))})}
+stamp(document);
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)stamp(n.parentElement||document)}).observe(document.body,{childList:true,subtree:true});
+})();

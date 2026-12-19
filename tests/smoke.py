@@ -210,8 +210,22 @@ with sync_playwright() as pw:
     check("pack includes new sections", "## Dissent ledger" in pg.inner_text("#pack") and "## Claim contract" in pg.inner_text("#pack") and "## Scenario matrix" in pg.inner_text("#pack"))
     pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(300)
     motion=pg.evaluate("""()=>{const n=document.querySelector('.atlas-node');const cs=getComputedStyle(n);
-      return {radius:cs.borderTopLeftRadius,anim:cs.animationName,clip:cs.clipPath}}""")
-    check("modern motion not slab", motion["radius"]=="20px" and motion["anim"] in ("nodeFloat","none") and motion["clip"]=="none")
+      const page=getComputedStyle(document.querySelector('.page.active'));
+      const card=getComputedStyle(document.querySelector('.featurepanel'));
+      const slug=getComputedStyle(document.querySelector('.atlas-wire i'));
+      return {anim:cs.animationName,clip:cs.clipPath,pageAnim:page.animationName,
+        cardAnim:card.animationName,slugAnim:slug.animationName,dir:document.body.dataset.dir}}""")
+    check("graphite vector motion shaped", motion["anim"] in ("gvNode","none") and "polygon" in motion["clip"]
+          and motion["pageAnim"]=="gvPage" and motion["cardAnim"]=="gvCard"
+          and motion["slugAnim"].startswith("gvSlug"))
+    # shared-axis direction: run -> export is forward, export -> run is back
+    pg.click("#bottomNav [data-go='export']"); pg.wait_for_timeout(200)
+    fwd=pg.evaluate("document.body.dataset.dir")
+    pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(200)
+    back=pg.evaluate("document.body.dataset.dir")
+    check("page shared-axis direction", fwd=="1" and back=="-1")
+    check("verdict stamp applied", pg.evaluate("document.querySelector('#verdict').classList.contains('stamp')"))
+    check("stagger indices assigned", pg.evaluate("[...document.querySelectorAll('.dissent-card,.mstage')].some(e=>e.style.getPropertyValue('--i')&&e.style.getPropertyValue('--i')!=='0')"))
     # ---- perfected form animation ----
     pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(300)
     pg.fill("#issueUrl","https://github.com/acme/csv/issues/7"); pg.wait_for_timeout(300)

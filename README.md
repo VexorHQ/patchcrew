@@ -147,3 +147,19 @@ textareas get a fading character counter, checkboxes are custom spring
 checks, accordions open/close with WAAPI height+opacity and a rotating
 chevron, disabled actions carry a loading sweep — all reduced-motion
 safe and keyboard-focus visible.
+
+## Graphite Vector motion — all simple animations redone (19 Dec 2026)
+
+JarvisAI (`gpt-6.1-sol`) directed a weighted motion language, built with
+the animate / emil-design-eng / animation-performance skills: no basic
+fades remain. Pages travel on a shared axis (direction-aware) with a
+leading-edge clip reveal and staggered shaped children; cards, artifacts,
+evidence/ledger/proof rows, gates and feature cards enter with cut-corner
+clip reveals, perspective tilt, overshoot and settle; Atlas nodes are
+cut-corner shaped with a capsule slug (squash-and-stretch) that stalls
+mid-wire on gaps; verdict changes stamp in; journey steps are hexagons
+with a flowing connector; buttons carry a sheen sweep and weighted
+press; drawer and toast spring in shaped; form labels sweep an underline;
+the logo stroke draws itself. Transform/opacity/clip-path lead,
+keyboard page switches stay instant, and everything dies under
+prefers-reduced-motion. Assets cache-busted as `?v=vector1`.
