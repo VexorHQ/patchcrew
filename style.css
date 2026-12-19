@@ -40,3 +40,6 @@ pre{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.55;over
 .drawer{inset:0 0 0 auto;width:420px;max-height:none;border-radius:0;border-left:2px solid #B7E332}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :focus-visible{outline:2px solid #B7E332;outline-offset:2px}
+
+.gates{display:grid;gap:6px;margin:10px 0}.gate{display:flex;gap:10px;align-items:baseline;background:#0d1319;border:1px solid #22303C;border-radius:9px;padding:9px 11px;font-size:13px;flex-wrap:wrap}
+.gate b{font-family:"IBM Plex Mono",monospace;font-size:11px}.gate.pass b{color:#3FB97C}.gate.fail b{color:#FF9D9D}.gate small{color:#9FB0BC}

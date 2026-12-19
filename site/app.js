@@ -1,7 +1,10 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const PAGES=[["run","Run"],["pipeline","Pipeline"],["evidence","Evidence"],["ledger","Ledger"],["export","Export"]];
 const AGENTS=[["Planner","PlanArtifact"],["Investigator","EvidenceArtifact"],["Implementer","DiffArtifact"],["Verifier","VerdictArtifact"],["Reporter","PackArtifact"]];
-let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null};
+let state={running:false,verdict:"Pending",evidence:[],ledger:[],replay:0,pack:"",live:null,timings:{},agentStart:{},gates:[]};
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function markStart(a){state.agentStart[a]=performance.now()}
+function markDone(a){if(state.agentStart[a])state.timings[a]=Math.round(performance.now()-state.agentStart[a])}
 function nav(el){el.innerHTML=PAGES.map(([id,l])=>`<button data-go="${id}" class="${id==="run"?"on":""}">${l}</button>`).join("")}
 nav($("#nav"));nav($("#bottomNav"));
 function go(id){$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));location.hash=id}
@@ -11,22 +14,22 @@ function rail(states){$("#rail").innerHTML=AGENTS.map(([n,t],i)=>`<div class="no
 rail([]);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function setVerdict(v,sub,conf,unc){state.verdict=v;$("#verdictTitle").textContent=v;$("#verdictSub").textContent=sub;$("#topPill").textContent=v.split(" ")[0];$("#confVal").textContent=conf;$("#uncVal").textContent=unc;$("#verdict").className="verdict "+(v.startsWith("Verified")?"ok":v.startsWith("Vetoed")?"bad":"")}
-function addEvidence(kind,source,excerpt,agent,link){const ev={kind,source,excerpt,agent,link:link||""};state.evidence.push(ev);renderEvidence();return ev}
-function evBtn(ev){const i=state.evidence.indexOf(ev);return `<button class="evlink" data-ev="${i}">${ev.source}</button>`}
-function artifact(agent,type,title,body,evs,conf,unc,extra=""){const d=document.createElement("article");d.className="art";d.innerHTML=`<span class="type">${type} · ${agent}</span><h3>${title}</h3><p>${body}</p>${extra}<div>${evs.map(evBtn).join("")||'<span class="err">No evidence — claim blocked</span>'}</div><div class="meter"><i style="width:${conf}%"></i></div><small class="muted">confidence ${conf}% · uncertainty: ${unc}</small>`;$("#artifacts").appendChild(d);$("#pipeEmpty").classList.add("hidden");log(agent,type,title)}
+function addEvidence(kind,source,excerpt,agent,link,claimType){const ev={id:"EV-"+String(state.evidence.length+1).padStart(3,"0"),kind,source,excerpt,agent,link:link||"",claimType:claimType||"fact",capturedAt:new Date().toISOString()};state.evidence.push(ev);renderEvidence();return ev}
+function evBtn(ev){const i=state.evidence.indexOf(ev);return `<button class="evlink" data-ev="${i}">${esc(ev.id)} · ${esc(ev.source)}</button>`}
+function artifact(agent,type,title,body,evs,conf,unc,extra=""){const d=document.createElement("article");d.className="art";markDone(agent);d.innerHTML=`<span class="type">${esc(type)} · ${esc(agent)}${state.timings[agent]?" · "+state.timings[agent]+" ms":""}</span><h3>${esc(title)}</h3><p>${esc(body)}</p>${extra}<div>${evs.map(evBtn).join("")||'<span class="err">No evidence — claim blocked</span>'}</div><div class="meter"><i style="width:${conf}%"></i></div><small class="muted">confidence ${conf}% · uncertainty: ${esc(unc)}</small>`;$("#artifacts").appendChild(d);$("#pipeEmpty").classList.add("hidden");log(agent,type,title)}
 function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
 function log(agent,type,title){const prev=state.ledger.length?state.ledger[state.ledger.length-1].hash:"genesis";const t=new Date().toISOString();const hash=fnv(prev+"|"+t+"|"+agent+"|"+type+"|"+title);state.ledger.push({t,agent,type,title,prev,hash});renderLedger()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const ev=state.evidence[+b.dataset.ev];$("#drawerTitle").textContent=ev.source;$("#drawerBody").textContent=ev.excerpt+"\n\nCited by: "+ev.agent;const l=$("#drawerLink");l.classList.toggle("hidden",!ev.link);if(ev.link)l.href=ev.link;$("#drawer").classList.remove("hidden")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(!b)return;const ev=state.evidence[+b.dataset.ev];$("#drawerTitle").textContent=ev.id+" · "+ev.source;$("#drawerBody").textContent=ev.excerpt+"\n\nType: "+ev.claimType+" · Cited by: "+ev.agent+" · Captured: "+ev.capturedAt;const l=$("#drawerLink");l.classList.toggle("hidden",!ev.link);if(ev.link)l.href=ev.link;$("#drawer").classList.remove("hidden")});
 $("#drawerClose").onclick=()=>$("#drawer").classList.add("hidden");
 $("#drawerCopy").onclick=()=>{navigator.clipboard.writeText($("#drawerBody").textContent);toast("Evidence copied")};
 let evFilter="All";
 function renderEvidence(){const kinds=["All","Files","Commands","Checks","Claims"];$("#evFilters").innerHTML=kinds.map(k=>`<button class="btn ghost" data-f="${k}">${k}</button>`).join("");
 const list=state.evidence.filter(e=>evFilter==="All"||e.kind===evFilter);
-$("#evList").innerHTML=list.map(e=>`<button class="evrow" data-ev="${state.evidence.indexOf(e)}"><b>${e.kind}</b> · ${e.agent}<br><code>${e.source}</code><br><span class="muted">${e.excerpt.slice(0,140)}</span></button>`).join("");
+$("#evList").innerHTML=list.map(e=>`<button class="evrow" data-ev="${state.evidence.indexOf(e)}"><b>${esc(e.id)} · ${esc(e.kind)}</b> · ${esc(e.agent)} · ${esc(e.claimType)}<br><code>${esc(e.source)}</code><br><span class="muted">${esc(e.excerpt.slice(0,140))}</span></button>`).join("");
 $("#evEmpty").classList.toggle("hidden",state.evidence.length>0)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){evFilter=b.dataset.f;renderEvidence()}});
 renderEvidence();
-function renderLedger(){$("#ledgerList").innerHTML=state.ledger.map((l,i)=>`<div class="ledrow" style="opacity:${i<state.replay||state.replay===0?1:.35}"><b>${l.agent}</b> · ${l.type}<br>${l.title}<br><code>${l.t} · ${l.prev} → #${l.hash}</code></div>`).join("")||'<p class="muted">No ledger entries yet.</p>'}
+function renderLedger(){$("#ledgerList").innerHTML=state.ledger.map((l,i)=>`<div class="ledrow" style="opacity:${i<state.replay||state.replay===0?1:.35}"><b>${esc(l.agent)}</b> · ${esc(l.type)}<br>${esc(l.title)}<br><code>${esc(l.t)} · ${esc(l.prev)} → #${esc(l.hash)}</code></div>`).join("")||'<p class="muted">No ledger entries yet.</p>'}
 renderLedger();
 $("#replayBack").onclick=()=>{state.replay=Math.max(1,(state.replay||state.ledger.length)-1);renderLedger()};
 $("#replayFwd").onclick=()=>{state.replay=Math.min(state.ledger.length,(state.replay||0)+1);renderLedger()};
@@ -49,67 +52,136 @@ function runCsvChecks(fn){
 }
 const fmtChecks=rs=>rs.map(r=>`${r.pass?"PASS":"FAIL"} ${r.name}: got ${JSON.stringify(r.got)} expected ${JSON.stringify(r.expected)}`).join("\n");
 
+function extractCriteria(body){
+ const lines=(body||"").split("\n").map(x=>x.trim()).filter(Boolean);
+ const checks=lines.filter(x=>/^[-*] \[[ x]\]/i.test(x)).map(x=>x.replace(/^[-*] \[[ x]\]\s*/i,""));
+ const expected=lines.filter(x=>/^(expected|actual|steps to reproduce|reproduction)/i.test(x)).slice(0,3);
+ const out=[...checks,...expected].slice(0,5);
+ return out.length?out:["Reproduce the reported behaviour before proposing any patch","Cite exact files and lines from the live repo","No fix or test claim without executed evidence"];
+}
+function setCriteria(list){const ul=$("#criteria");ul.innerHTML="";list.forEach(c=>{const li=document.createElement("li");li.textContent=c;ul.appendChild(li)})}
+function gatesHtml(rows){state.gates=rows;return `<div class="gates">${rows.map(g=>`<div class="gate ${g.pass?"pass":"fail"}"><b>${g.pass?"PASS":"BLOCKED"}</b><span>${esc(g.name)}</span><small>${esc(g.detail)}</small></div>`).join("")}</div>`}
+function parseDiff(text){
+ const files=[...text.matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m=>m[1].trim());
+ const added=(text.match(/^\+(?!\+\+)/gm)||[]).length, removed=(text.match(/^-(?!--)/gm)||[]).length;
+ return {files,added,removed,lines:added+removed,withinCaps:files.length>0&&files.length<=3&&(added+removed)<=120};
+}
+async function fetchCitedLines(repo,path,words){
+ const r=await fetch(`https://api.github.com/repos/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`,{headers:{Accept:"application/vnd.github.raw+json"}});
+ if(!r.ok)throw new Error("contents "+r.status);
+ const text=(await r.text()).slice(0,250000), lines=text.split("\n"), hits=[];
+ lines.forEach((line,i)=>{const low=line.toLowerCase();const score=words.filter(w=>low.includes(w)).length;if(score&&line.trim())hits.push({line:i+1,text:line.trim().slice(0,180),score})});
+ return hits.sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.line-b.line);
+}
+function saveRun(label){
+ try{const runs=JSON.parse(localStorage.getItem("patchcrew-runs")||"[]");
+ runs.unshift({at:new Date().toISOString(),label,verdict:state.verdict,pack:state.pack,evidence:state.evidence.length,ledger:state.ledger.length});
+ localStorage.setItem("patchcrew-runs",JSON.stringify(runs.slice(0,10)));renderSavedRuns()}catch(e){}
+}
+function renderSavedRuns(){
+ const el=$("#savedRuns");if(!el)return;let runs=[];try{runs=JSON.parse(localStorage.getItem("patchcrew-runs")||"[]")}catch(e){}
+ el.innerHTML=runs.length?runs.map((r,i)=>`<button class="evrow" data-run="${i}"><b>${esc(r.verdict)}</b><br>${esc(r.label)}<br><span class="muted">${esc(r.at)} · ${r.evidence} evidence · ${r.ledger} ledger entries — tap to restore pack</span></button>`).join(""):'<p class="muted">No saved runs yet. Finished runs are stored locally in this browser.</p>';
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-run]");if(!b)return;try{const r=JSON.parse(localStorage.getItem("patchcrew-runs")||"[]")[+b.dataset.run];if(r){state.pack=r.pack;$("#pack").textContent=r.pack;go("export");toast("Saved pack restored")}}catch(err){}});
+function evidenceIndexMd(){return state.evidence.map(e=>`- ${e.id} [${e.kind}/${e.claimType}] ${e.source} — cited by ${e.agent}${e.link?" — "+e.link:""}`).join("\n")}
+function timingsMd(){return Object.entries(state.timings).map(([a,ms])=>`- ${a}: ${ms} ms`).join("\n")||"- not recorded"}
+
 async function runLivePipeline(live){
  const title=live.title;
  setVerdict("Pending — pipeline running",title,"—","live evidence being collected");
- const st=["running","","","",""];rail(st);await wait(500);
+ const st=["running","","","",""];rail(st);markStart("Planner");await wait(500);
  $("#planCard").classList.remove("hidden");
- $("#criteria").innerHTML=["Reproduce the reported behaviour before proposing any patch","Cite exact files from the live repo tree","No fix or test claim without executed evidence"].map(c=>`<li>${c}</li>`).join("");
+ const criteria=extractCriteria(live.body);setCriteria(criteria);
  let ev=addEvidence("Claims","issue:"+live.repo+"#"+live.number,"Live issue fetched from the GitHub public API: "+title,"Planner",live.html_url);
  artifact("Planner","PlanArtifact","Bounded plan from live issue",`Acceptance criteria proposed for “${title}”. Issue text treated as untrusted data.`,[ev],70,"criteria inferred from issue text only");
- st[0]="pass";st[1]="running";rail(st);
+ st[0]="pass";st[1]="running";rail(st);markStart("Investigator");
  // Investigator: real repo tree, keyword-scored candidate files.
- let candidates=[];
+ let candidates=[],treeError="";
  try{
   const r=await fetch(`https://api.github.com/repos/${live.repo}/git/trees/HEAD?recursive=1`);
   if(!r.ok)throw new Error("tree fetch "+r.status);
   const j=await r.json();
-  const words=[...new Set((title+" "+(live.body||"")).toLowerCase().match(/[a-z][a-z0-9_-]{3,}/g)||[])];
+  const words=[...new Set((title+" "+(live.body||"")).toLowerCase().match(/[a-z][a-z0-9_-]{2,}/g)||[])];
   candidates=(j.tree||[]).filter(n=>n.type==="blob").map(n=>({path:n.path,score:words.filter(w=>n.path.toLowerCase().includes(w)).length})).filter(n=>n.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
- }catch(e){/* candidates stays empty — reported honestly below */}
+ }catch(e){treeError=e.message}
  await wait(500);
  if(candidates.length){
-  const evs=candidates.map(c=>addEvidence("Files",c.path,"Candidate file from the live repo tree (keyword match against the issue). Contents not yet inspected.","Investigator",`https://github.com/${live.repo}/blob/HEAD/${c.path}`));
-  artifact("Investigator","EvidenceArtifact",candidates.length+" candidate files cited from live tree","Paths are real and linked. No root-cause claim yet — file contents and a reproduction are still missing.",evs,55,"keyword match only; contents uninspected");
+  const words2=[...new Set((title+" "+(live.body||"")).toLowerCase().match(/[a-z][a-z0-9_-]{2,}/g)||[])];
+  const evs=[];let inspected=0;
+  for(const c of candidates.slice(0,3)){
+   try{const hits=await fetchCitedLines(live.repo,c.path,words2);inspected++;
+    if(hits.length)hits.forEach(h=>evs.push(addEvidence("Files",`${c.path}:${h.line}`,h.text,"Investigator",`https://github.com/${live.repo}/blob/HEAD/${c.path}#L${h.line}`)));
+    else evs.push(addEvidence("Files",c.path,"File fetched and inspected; no line matched the issue keywords.","Investigator",`https://github.com/${live.repo}/blob/HEAD/${c.path}`,"hypothesis"));
+   }catch(e){evs.push(addEvidence("Files",c.path,"Candidate from live tree; contents fetch failed ("+e.message+") — uninspected.","Investigator",`https://github.com/${live.repo}/blob/HEAD/${c.path}`,"hypothesis"))}
+  }
+  candidates.slice(3).forEach(c=>evs.push(addEvidence("Files",c.path,"Candidate from live tree (keyword path match); contents not inspected.","Investigator",`https://github.com/${live.repo}/blob/HEAD/${c.path}`,"hypothesis")));
+  try{const cr=await fetch(`https://api.github.com/repos/${live.repo}/commits?per_page=3&path=${encodeURIComponent(candidates[0].path)}`);
+   if(cr.ok){const commits=await cr.json();commits.slice(0,3).forEach(cm=>evs.push(addEvidence("Claims","commit:"+cm.sha.slice(0,7),cm.commit.message.split("\n")[0]+" — recent commit touching "+candidates[0].path,"Investigator",cm.html_url)))}
+  }catch(e){}
+  artifact("Investigator","EvidenceArtifact",candidates.length+" candidate files, "+inspected+" inspected with line citations","Cited lines were fetched live from the repo. Root cause is still a hypothesis until a reproduction executes.",evs,inspected?68:50,"keyword-guided inspection; no reproduction yet");
   st[1]="pass";
  }else{
-  artifact("Investigator","EvidenceArtifact","No candidate files could be cited","Repo tree fetch failed, was truncated, or no path matched the issue keywords. Root-cause claim blocked.",[],20,"tree unavailable or no keyword match");
+  artifact("Investigator","EvidenceArtifact","No candidate files could be cited","Repo tree fetch failed ("+(treeError||"no keyword match")+"), was truncated, or no path matched the issue keywords. Root-cause claim blocked.",[],20,treeError||"no keyword match in tree");
   st[1]="veto";
  }
- st[2]="running";rail(st);await wait(600);
- artifact("Implementer","DiffArtifact","No patch proposed in live mode","Deterministic mode has no model and no executed reproduction for this repo, so no diff is claimed. Inventing one would break the evidence gate.",[],15,"needs a reproduction + model or human patch");
- st[2]="veto";st[3]="running";rail(st);await wait(600);
- ev=addEvidence("Checks","check: evidence gate","FAIL no reproduction executed, no diff proposed, no test run — fix claim blocked by design.","Verifier",live.html_url);
- artifact("Verifier","VerdictArtifact","VETO — insufficient evidence to claim a fix","The gate held: a live issue alone is not evidence of a patch. Export is a triage pack, not a PR pack.",[ev],95,"none on the gate decision");
+ st[2]="running";rail(st);markStart("Implementer");await wait(600);
+ const diffText=($("#diffText")?$("#diffText").value:"").trim();
+ const diff=diffText?parseDiff(diffText):null;
+ if(diff&&diff.files.length){
+  const evd=addEvidence("Files","candidate-diff:"+diff.files.join(", "),`Human-supplied diff: ${diff.files.length} file(s), +${diff.added}/-${diff.removed} lines, within caps: ${diff.withinCaps}. Authorship is the human's — PatchCrew did not generate it.`,"Implementer","","hypothesis");
+  artifact("Implementer","DiffArtifact","Candidate diff received and bounded","Diff parsed and checked against caps (≤3 files, ≤120 changed lines). It is not verified until reproduction and tests execute.",[evd],diff.withinCaps?60:30,diff.withinCaps?"unverified human diff":"diff exceeds caps");
+  st[2]=diff.withinCaps?"pass":"veto";
+ }else{
+  artifact("Implementer","DiffArtifact","No patch proposed in live mode","Deterministic mode has no model and no executed reproduction for this repo, so no diff is claimed. Paste a candidate diff on the Run page and PatchCrew will bound-check it instead of inventing one.",[],15,"needs a reproduction + model or human patch");
+  st[2]="veto";
+ }
+ st[3]="running";rail(st);markStart("Verifier");await wait(600);
+ const gates=[
+  {name:"Issue fetched live",pass:!!live.html_url,detail:live.html_url?"GitHub public API":"pasted text only"},
+  {name:"Source lines inspected",pass:state.evidence.some(e=>e.kind==="Files"&&/:\d+$/.test(e.source)),detail:"file:line citations in evidence index"},
+  {name:"Reproduction executed",pass:false,detail:"no repo code executed in deterministic mode"},
+  {name:"Diff supplied within caps",pass:!!(diff&&diff.withinCaps),detail:diff?diff.files.length+" file(s), "+diff.lines+" changed lines":"no candidate diff supplied"},
+  {name:"Tests executed",pass:false,detail:"repo test suite not run — never claimed"}];
+ ev=addEvidence("Checks","check: evidence gates",gates.map(g=>(g.pass?"PASS ":"BLOCKED ")+g.name+" — "+g.detail).join("\n"),"Verifier",live.html_url);
+ artifact("Verifier","VerdictArtifact","VETO — insufficient evidence to claim a fix","Each gate below names exactly what artifact would unblock it. Export is a triage pack, not a PR pack.",[ev],95,"none on the gate decision",gatesHtml(gates));
  st[3]="veto";setVerdict("Vetoed — evidence insufficient","Live triage complete. No fix claimed without executed evidence.","95%","patch still needs reproduction + implementation");
- await wait(600);st[4]="running";rail(st);
- state.pack=`# Triage pack — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo}\n\n## Candidate files (live tree, keyword match)\n${candidates.length?candidates.map(c=>"- "+c.path).join("\n"):"- none cited (tree unavailable or no match)"}\n\n## Verdict\nVETOED by Verifier: no reproduction executed and no diff proposed in deterministic live mode, so no fix is claimed.\n\n## Next steps for a human\n1. Reproduce the issue.\n2. Inspect the candidate files above.\n3. Propose a bounded patch and run the repo's tests.\n\nPatchCrew never merges — human review required.`;
+ await wait(600);st[4]="running";rail(st);markStart("Reporter");
+ state.pack=`# Triage pack — ${title}\n\nIssue: ${live.html_url||"(pasted text, no URL)"}\nRepo: ${live.repo}\n\n## Candidate files (live tree, keyword match)\n${candidates.length?candidates.map(c=>"- "+c.path).join("\n"):"- none cited (tree unavailable or no match)"}\n\n## Verdict\nVETOED by Verifier: no reproduction executed and no diff proposed in deterministic live mode, so no fix is claimed.\n\n## Next steps for a human\n1. Reproduce the issue.\n2. Inspect the candidate files above.\n3. Propose a bounded patch and run the repo's tests.\n\n## Acceptance criteria
+${criteria.map(c=>"- "+c).join("\n")}
+
+## Evidence index
+${evidenceIndexMd()}
+
+## Agent timings
+${timingsMd()}
+
+PatchCrew never merges — human review required.`;
  $("#pack").textContent=state.pack;
  ev=addEvidence("Claims","export:triage-pack","Triage markdown generated with the veto included; labelled triage, not PR-ready.","Reporter");
  artifact("Reporter","PackArtifact","Triage pack ready (not a PR pack)","Includes candidate files and the veto. Nothing here claims the issue is fixed.",[ev],90,"human must reproduce and patch");
- st[4]="pass";rail(st);state.running=false;toast("Vetoed — triage pack ready");
+ st[4]="pass";rail(st);saveRun(title);state.running=false;$("#runBtn").disabled=false;toast("Vetoed — triage pack ready");
 }
 
 async function runPipeline(){
- if(state.running)return;state.running=true;state.evidence=[];state.ledger=[];state.replay=0;$("#artifacts").innerHTML="";renderEvidence();renderLedger();go("pipeline");
+ if(state.running)return;state.running=true;$("#runBtn").disabled=true;state.evidence=[];state.ledger=[];state.replay=0;state.timings={};state.agentStart={};$("#artifacts").innerHTML="";renderEvidence();renderLedger();go("pipeline");
  const live=state.live;if(live)return runLivePipeline(live);
  const title="CSV export drops the last row without trailing newline";
  setVerdict("Pending — pipeline running",title,"—","evidence being collected");
- const st=["running","","","",""];rail(st);await wait(700);
+ const st=["running","","","",""];rail(st);markStart("Planner");await wait(700);
  $("#planCard").classList.remove("hidden");
- $("#criteria").innerHTML=["Last row survives with and without trailing newline","Empty final line does not create a phantom row","Empty middle row is preserved"].map(c=>`<li>${c}</li>`).join("");
+ setCriteria(["Last row survives with and without trailing newline","Empty final line does not create a phantom row","Empty middle row is preserved"]);
  let ev=addEvidence("Claims","seeded-issue:acceptance-criteria","Seeded synthetic issue (labelled demo): last record silently disappears. Checks below execute in your browser.","Planner","");
  artifact("Planner","PlanArtifact","Bounded plan: 1 file, ≤120 lines",`Acceptance criteria locked for “${title}”. Bounds enforced before any code is proposed.`,[ev],88,"issue may omit edge cases");
- st[0]="pass";st[1]="running";rail(st);await wait(800);
+ st[0]="pass";st[1]="running";rail(st);markStart("Investigator");await wait(800);
  ev=addEvidence("Files","seeded:src/csv.js:41","const rows = text.split(\"\\n\").slice(0,-1); // drops final segment unconditionally","Investigator","");
  const buggy=text=>text.split("\n").slice(0,-1);
  const repro=buggy("a\nb\nc");
  const ev2=addEvidence("Commands","browser repro: buggy parser","input \"a\\nb\\nc\" → got "+JSON.stringify(repro)+" expected [\"a\",\"b\",\"c\"] — reproduced in this browser just now","Investigator");
  artifact("Investigator","EvidenceArtifact","Root cause cited, bug reproduced","The unconditional slice(0,-1) assumes a trailing newline. The repro above just executed here and returned "+repro.length+" of 3 rows.",[ev,ev2],92,"seeded synthetic file; only JS path inspected");
- st[1]="pass";st[2]="running";rail(st);await wait(800);
+ st[1]="pass";st[2]="running";rail(st);markStart("Implementer");await wait(800);
  ev=addEvidence("Files","src/csv.js:41-42","Attempt 1: filter empty lines.","Implementer");
  artifact("Implementer","DiffArtifact","Patch attempt 1/1 repair budget", "Filter empty rows after split.",[ev],64,"may drop legitimately empty rows",DIFF1);
- st[2]="pass";st[3]="running";rail(st);await wait(800);
+ st[2]="pass";st[3]="running";rail(st);markStart("Verifier");await wait(800);
  const checks1=runCsvChecks(parseAttempt1);
  ev=addEvidence("Checks","browser checks: attempt 1",fmtChecks(checks1),"Verifier");
  artifact("Verifier","VerdictArtifact","VETO — patch breaks empty-row case","Checks just executed in your browser: "+checks1.filter(r=>r.pass).length+"/"+checks1.length+" passed. Claim blocked; bounded repair loop opened (1/1).",[ev],95,"none on these checks");
@@ -121,14 +193,20 @@ async function runPipeline(){
  st[2]="pass";st[3]="running";rail(st);await wait(800);
  const checks2=runCsvChecks(parseAttempt2);
  ev=addEvidence("Checks","browser checks: attempt 2",fmtChecks(checks2),"Verifier");
- artifact("Verifier","VerdictArtifact","Verified — all executed checks pass","Repro fixed and regression cases preserved: "+checks2.filter(r=>r.pass).length+"/"+checks2.length+" checks executed in your browser passed. No external test suite was run.",[ev],91,"CRLF and quoted-newline fields untested; no external suite");
- st[3]="pass";st[4]="running";rail(st);await wait(700);
- state.pack=`# PR pack — ${title}\n\nSeeded synthetic demo; checks below executed in the browser during this run.\n\n## Plan\nBounded: 1 file, ≤120 lines. Criteria: last row survives; no phantom row; empty middle row preserved.\n\n## Diff\nsrc/csv.js: pop only a single trailing empty segment instead of slice(0,-1).\n\n## Verification (executed this run)\nAttempt 1 — VETOED:\n${fmtChecks(checks1)}\n\nAttempt 2:\n${fmtChecks(checks2)}\n\nNo external test suite was run.\n\n## Uncertainty\nCRLF and quoted-newline fields untested. Confidence 91%.\n\nPatchCrew never merges — human review required.`;
+ artifact("Verifier","VerdictArtifact","Verified — all executed checks pass","Repro fixed and regression cases preserved: "+checks2.filter(r=>r.pass).length+"/"+checks2.length+" checks executed in your browser passed. No external test suite was run.",[ev],91,"CRLF and quoted-newline fields untested; no external suite",gatesHtml([{name:"Reproduction executed",pass:true,detail:"buggy parser ran in browser"},{name:"Diff within caps",pass:true,detail:"1 file, 3 changed lines"},{name:"Checks executed",pass:checks2.every(r=>r.pass),detail:checks2.filter(r=>r.pass).length+"/"+checks2.length+" in-browser checks"},{name:"External test suite",pass:false,detail:"not run — disclosed, not claimed"}]));
+ st[3]="pass";st[4]="running";rail(st);markStart("Reporter");await wait(700);
+ state.pack=`# PR pack — ${title}\n\nSeeded synthetic demo; checks below executed in the browser during this run.\n\n## Plan\nBounded: 1 file, ≤120 lines. Criteria: last row survives; no phantom row; empty middle row preserved.\n\n## Diff\nsrc/csv.js: pop only a single trailing empty segment instead of slice(0,-1).\n\n## Verification (executed this run)\nAttempt 1 — VETOED:\n${fmtChecks(checks1)}\n\nAttempt 2:\n${fmtChecks(checks2)}\n\nNo external test suite was run.\n\n## Uncertainty\nCRLF and quoted-newline fields untested. Confidence 91%.\n\n## Evidence index
+${evidenceIndexMd()}
+
+## Agent timings
+${timingsMd()}
+
+PatchCrew never merges — human review required.`;
  $("#pack").textContent=state.pack;
  ev=addEvidence("Claims","export:pr-pack","PR-ready markdown generated with veto history included.","Reporter");
  artifact("Reporter","PackArtifact","PR pack ready for human review","Includes the veto, not just the win — reviewers see what was rejected and why.",[ev],91,"human must still review diff");
  st[4]="pass";rail(st);setVerdict("Verified — ready for human review","All claims evidence-linked. Export the PR pack.","91%","CRLF untested");
- state.running=false;toast("Verified — PR pack ready");
+ saveRun(title);state.running=false;$("#runBtn").disabled=false;toast("Verified — PR pack ready");
 }
 $("#runBtn").onclick=()=>{const t=$("#issueText").value.trim();$("#injectWarn").classList.toggle("hidden",!/ignore (all|previous)|system prompt|you are now/i.test(t));
  if(!state.live&&t){state.live={title:t.split("\n")[0].slice(0,140),repo:"pasted-text",number:"—",body:t.slice(0,4000),html_url:""};setMode("Pasted text — no repo")}
@@ -141,4 +219,4 @@ $("#fetchBtn").onclick=async()=>{const u=$("#issueUrl").value.trim();const m=u.m
  try{const r=await fetch(`https://api.github.com/repos/${m[1]}/issues/${m[2]}`);if(!r.ok)throw new Error(r.status===403?"GitHub rate limit — try the seeded demo":"Issue not found ("+r.status+")");
  const j=await r.json();state.live={title:j.title,repo:m[1],number:m[2],body:(j.body||"").slice(0,4000),html_url:j.html_url};$("#issueText").value=j.title+"\n\n"+(j.body||"").slice(0,2000);setMode("Live — public API");$("#urlErr").textContent="Live issue loaded: "+j.title;toast("Live issue loaded")}
  catch(e){$("#urlErr").textContent=e.message}};
-if(location.hash)go(location.hash.slice(1));
+renderSavedRuns();if(location.hash)go(location.hash.slice(1));
