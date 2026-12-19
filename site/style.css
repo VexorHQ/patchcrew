@@ -844,3 +844,83 @@ body.kbd-nav .bottom button svg,body.kbd-nav .side nav button svg{transition:non
   .journey span,.journey b,.journey i::after{transition:none!important}
   .bottom button.on svg,.side nav button.on svg,.journey span.current b{transform:none}
 }
+
+/* Perfected form animation — not basic.
+   Skills: animate + emil-design-eng + animation-performance.
+   Purpose: feedback + state indication on every field. Transform/opacity
+   lead; border/shadow are small paint-only accents. 140-240ms ease-out,
+   spring only on check/chevron, hover gated, reduced-motion off,
+   keyboard focus always visible. */
+label.field-label{transition:color .18s var(--ease-out),transform .18s var(--ease-out);transform-origin:left center}
+label.field-label.is-focus{color:var(--lime);transform:translateX(3px)}
+label.field-label.is-valid{color:var(--green)}
+label.field-label.is-invalid{color:var(--red)}
+input,textarea{transition:border-color .18s var(--ease-out),background-color .18s var(--ease-out),
+  transform .18s var(--ease-out),box-shadow .22s var(--ease-out)}
+input::placeholder,textarea::placeholder{transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}
+input:focus,textarea:focus{outline:none;border-color:rgba(199,244,100,.75);transform:translateY(-1px);
+  box-shadow:0 0 0 3px rgba(199,244,100,.16),0 14px 34px rgba(0,0,0,.32)}
+input:focus::placeholder,textarea:focus::placeholder{opacity:.45;transform:translateX(4px)}
+input.is-filled,textarea.is-filled{border-color:#3D5064}
+input.is-valid{border-color:rgba(74,222,128,.65);padding-right:42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234ADE80' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;background-size:19px}
+input.is-invalid,textarea.is-invalid{border-color:rgba(248,113,113,.75);
+  box-shadow:0 0 0 3px rgba(248,113,113,.13)}
+@keyframes fieldShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}90%{transform:translateX(2px)}}
+input.shake,textarea.shake{animation:fieldShake .34s var(--ease-out)}
+.field-count{display:flex;justify-content:flex-end;margin-top:5px;font-family:var(--mono);
+  font-size:11px;color:var(--text-3);opacity:0;transform:translateY(-3px);
+  transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}
+.field-count.show{opacity:1;transform:none}
+.field-count b{color:var(--lime);font-weight:600}
+/* custom spring checkboxes (checkrow, contract, review, gates) */
+.checkrow input,.contract-item input,.reviewrow input{appearance:none;-webkit-appearance:none;
+  width:24px;height:24px;min-height:24px;border:1.6px solid #46586A;border-radius:8px;
+  background:rgba(255,255,255,.03);cursor:pointer;position:relative;flex:none;
+  transition:background-color .16s var(--ease-out),border-color .16s,transform .16s var(--ease-out)}
+.checkrow input::after,.contract-item input::after,.reviewrow input::after{content:"";
+  position:absolute;inset:2px;border-radius:5px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131A08' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E") center/15px no-repeat;
+  opacity:0;transform:scale(.4) rotate(-14deg);
+  transition:opacity .14s var(--ease-out),transform .26s var(--ease-spring)}
+.checkrow input:checked,.contract-item input:checked,.reviewrow input:checked{
+  background:var(--lime);border-color:var(--lime)}
+.checkrow input:checked::after,.contract-item input:checked::after,.reviewrow input:checked::after{
+  opacity:1;transform:scale(1) rotate(0)}
+.checkrow input:active,.contract-item input:active,.reviewrow input:active{transform:scale(.88)}
+.checkrow input:focus-visible,.contract-item input:focus-visible,.reviewrow input:focus-visible{
+  outline:2px solid var(--lime);outline-offset:2px}
+.checkrow{transition:transform .16s var(--ease-out)}
+.checkrow:active{transform:scale(.99)}
+/* animated accordions (model box, gates, rules, manifest) */
+details.modelbox,details:has(>summary.rulesum){transition:border-color .2s var(--ease-out),background-color .2s}
+details.modelbox[open],details:has(>summary.rulesum)[open]{border-color:#3D5064}
+.modelbox summary,.rulesum{list-style:none;display:flex;align-items:center;gap:9px;min-height:44px}
+.modelbox summary::-webkit-details-marker,.rulesum::-webkit-details-marker{display:none}
+.modelbox summary::after,.rulesum::after{content:"";width:9px;height:9px;flex:none;margin-left:auto;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);transition:transform .26s var(--ease-spring)}
+details[open]>.modelbox summary::after,details.modelbox[open]>summary::after,
+details[open]>summary.rulesum::after{transform:rotate(225deg)}
+.acc-body{overflow:hidden}
+/* loading sweep on disabled primary actions */
+.btn{position:relative;overflow:hidden}
+.btn:disabled::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);
+  transform:translateX(-110%);animation:btnSweep 1.15s var(--ease-out) infinite}
+@keyframes btnSweep{to{transform:translateX(110%)}}
+.err:not(:empty){animation:panelIn .22s var(--ease-out) both}
+.warn:not(.hidden){animation:panelIn .24s var(--ease-out) both}
+@media(hover:hover){
+  input:hover,textarea:hover{border-color:#46586A}
+  .checkrow input:hover,.contract-item input:hover,.reviewrow input:hover{border-color:var(--lime)}
+  .modelbox summary:hover,.rulesum:hover{color:var(--lime)}
+}
+@media(prefers-reduced-motion:reduce){
+  label.field-label,input,textarea,input::placeholder,textarea::placeholder,.field-count,
+  .checkrow,.checkrow input,.checkrow input::after,.contract-item input,.contract-item input::after,
+  .reviewrow input,.reviewrow input::after,.modelbox summary::after,.rulesum::after{transition:none!important}
+  input.shake,textarea.shake,.btn:disabled::after,.err:not(:empty),.warn:not(.hidden){animation:none!important}
+  input:focus,textarea:focus,label.field-label.is-focus{transform:none}
+}

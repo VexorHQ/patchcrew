@@ -212,6 +212,21 @@ with sync_playwright() as pw:
     motion=pg.evaluate("""()=>{const n=document.querySelector('.atlas-node');const cs=getComputedStyle(n);
       return {radius:cs.borderTopLeftRadius,anim:cs.animationName,clip:cs.clipPath}}""")
     check("modern motion not slab", motion["radius"]=="20px" and motion["anim"] in ("nodeFloat","none") and motion["clip"]=="none")
+    # ---- perfected form animation ----
+    pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(300)
+    pg.fill("#issueUrl","https://github.com/acme/csv/issues/7"); pg.wait_for_timeout(300)
+    check("form valid state", pg.evaluate("document.querySelector('#issueUrl').classList.contains('is-valid')"))
+    pg.fill("#issueUrl","not a url"); pg.wait_for_timeout(300)
+    check("form invalid state", pg.evaluate("document.querySelector('#issueUrl').classList.contains('is-invalid')"))
+    pg.fill("#issueText","a real issue description here"); pg.wait_for_timeout(300)
+    check("form char counter", "characters" in pg.inner_text(".field-count.show"))
+    pg.evaluate("document.querySelector('#issueUrl').focus()"); pg.wait_for_timeout(300)
+    check("form focus label lifts", pg.evaluate("document.querySelector('label[for=issueUrl]').classList.contains('is-focus')"))
+    check("custom checkbox spring", pg.evaluate("getComputedStyle(document.querySelector('.checkrow input')).appearance")=="none")
+    pg.click(".modelbox summary"); pg.wait_for_timeout(500)
+    check("accordion animated open", pg.evaluate("document.querySelector('.modelbox').open && !!document.querySelector('.modelbox .acc-body')"))
+    pg.click(".modelbox summary"); pg.wait_for_timeout(500)
+    check("accordion animated close", pg.evaluate("!document.querySelector('.modelbox').open"))
     pg.wait_for_timeout(600)
     navanim=pg.evaluate("""()=>{const b=document.querySelector("#bottomNav button.on");
       const cs=getComputedStyle(b,"::before");const svg=getComputedStyle(b.querySelector("svg"));

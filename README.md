@@ -139,3 +139,11 @@ animate, entrances do not replay on re-render, reduced-motion off.
 Nav bars animated: bottom bar and sidebar get a springing active pill,
 growing indicator line and lifting icon; the journey stepper's current
 step scales up. Interruptible transitions, not keyframes.
+Form animation perfected in the same pass (not basic): focus lifts the
+field and its label, placeholder slides/fades, live format validation
+(GitHub issue URL, HTTPS model endpoint, diff header) paints valid/
+invalid states with a drawn check, URL errors shake the field once,
+textareas get a fading character counter, checkboxes are custom spring
+checks, accordions open/close with WAAPI height+opacity and a rotating
+chevron, disabled actions carry a loading sweep — all reduced-motion
+safe and keyboard-focus visible.

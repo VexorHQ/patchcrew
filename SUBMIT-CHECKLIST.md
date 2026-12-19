@@ -20,7 +20,7 @@ Sudah beres:
   tersanitasi + cap ukuran, hasil eksternal wajib cocok fingerprint
   kandidat eksak, path terproteksi diperluas (.env/credentials/.github),
   CSP anti inline-script
-- Smoke test 80/80 PASS (termasuk Patch Atlas + Dissent/Contract/Counterfactual/Scenario/Evidence Kit + nav animation) (termasuk regresi audit + mobile/desktop
+- Smoke test 87/87 PASS (termasuk Patch Atlas + Dissent/Contract/Counterfactual/Scenario/Evidence Kit + nav animation) (termasuk regresi audit + mobile/desktop
   overflow 0, no page errors); klik semua tombol + 5 download terverifikasi
 - Draf submission SUBMISSION.md (arsitektur 35 / inovasi 25 / utility 25
   / demo 15) dan naskah video VIDEO-SCRIPT.md versi produk sekarang

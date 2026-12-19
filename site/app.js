@@ -1198,6 +1198,72 @@ document.addEventListener("change",e=>{
 if($("#kitBtn"))$("#kitBtn").onclick=()=>{if(!state.pack&&!state.patch){toast("Run the pipeline first — no evidence kit yet");return}download("patchcrew-local-evidence-kit.md",evidenceKitMd(),"text/markdown");toast("Local evidence kit downloaded")};
 if($("#kitCopyBtn"))$("#kitCopyBtn").onclick=()=>copyText(evidenceKitMd(),"Evidence kit copied");
 
+
+// ---- Perfected form animation + live field state ----
+// Feedback/state indication only: focus lifts the field and its label,
+// validity is computed from the real value, errors shake once, accordions
+// open with WAAPI height+opacity (the sanctioned accordion exception),
+// counters fade in. Nothing here claims a value is correct beyond the
+// stated format check.
+(function formMotion(){
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const validators={
+  issueUrl:v=>{try{const u=new URL(/^https?:\/\//i.test(v)?v:"https://"+v);
+    return u.hostname==="github.com"&&/^\/[\w.-]+\/[\w.-]+\/issues\/\d+\/?$/.test(u.pathname)}catch(e){return false}},
+  modelEndpoint:v=>/^https:\/\/\S+$/.test(v)||/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\S*$/.test(v),
+  diffText:v=>/^diff --git /m.test(v),
+  issueText:v=>v.trim().length>=12,
+ };
+ $$("input,textarea").forEach(el=>{
+  if(el.type==="checkbox"||el.type==="file")return;
+  const label=el.id?document.querySelector(`label[for="${el.id}"]`):null;
+  if(label)label.classList.add("field-label");
+  let count=null;
+  if(el.tagName==="TEXTAREA"){count=document.createElement("div");count.className="field-count";
+   el.after(count)}
+  const sync=()=>{
+   const v=el.value||"",filled=!!v.trim();
+   el.classList.toggle("is-filled",filled);
+   const valid=validators[el.id]?validators[el.id](v):null;
+   el.classList.toggle("is-valid",filled&&valid===true);
+   el.classList.toggle("is-invalid",filled&&valid===false);
+   if(label){label.classList.toggle("is-valid",filled&&valid===true);
+    label.classList.toggle("is-invalid",filled&&valid===false)}
+   if(count){count.innerHTML=filled?`<b>${v.length}</b>&nbsp;characters`:"";
+    count.classList.toggle("show",filled)}
+  };
+  el.addEventListener("focus",()=>label&&label.classList.add("is-focus"));
+  el.addEventListener("blur",()=>{label&&label.classList.remove("is-focus");sync()});
+  el.addEventListener("input",sync);sync();
+ });
+ // error shake: when the URL error appears, shake the field once
+ const urlErr=$("#urlErr"),urlInput=$("#issueUrl");
+ if(urlErr&&urlInput)new MutationObserver(()=>{
+  if(/Enter a public|not found|rate limit/i.test(urlErr.textContent)&&!reduced){
+   urlInput.classList.remove("shake");void urlInput.offsetWidth;urlInput.classList.add("shake");
+   urlInput.classList.add("is-invalid");
+  }}).observe(urlErr,{childList:true,characterData:true,subtree:true});
+ // animated accordions
+ $$("details").forEach(d=>{
+  const summary=d.querySelector(":scope > summary");if(!summary)return;
+  const body=document.createElement("div");body.className="acc-body";
+  [...d.childNodes].forEach(n=>{if(n!==summary)body.appendChild(n)});
+  d.appendChild(body);
+  summary.addEventListener("click",e=>{
+   if(reduced)return;e.preventDefault();
+   if(d.open){
+    const h=body.offsetHeight;
+    body.animate([{height:h+"px",opacity:1},{height:"0px",opacity:0}],
+     {duration:210,easing:"cubic-bezier(.23,1,.32,1)"}).onfinish=()=>{d.open=false};
+   }else{
+    d.open=true;const h=body.offsetHeight;
+    body.animate([{height:"0px",opacity:0},{height:h+"px",opacity:1}],
+     {duration:250,easing:"cubic-bezier(.23,1,.32,1)"});
+   }
+  });
+ });
+})();
+
 window.PatchCrewProof={atlasGraph,renderAtlas,proofRows,manifestObject,verifyMd,resultsTemplate,downloadHandoff,recordMission,replayMission,applyDiff,syntaxCheck,checkAllSyntax,parseDiff,dissentRows,contractItems,scenarioRows,counterfactualRows,evidenceKitMd};
 renderProof();
 
