@@ -8,9 +8,13 @@ const validRepo=r=>typeof r==="string"&&/^[\w.-]+\/[\w.-]+$/.test(r)&&!r.split("
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markStart(a){state.agentStart[a]=performance.now()}
 function markDone(a){if(state.agentStart[a])state.timings[a]=Math.round(performance.now()-state.agentStart[a])}
-function nav(el){el.innerHTML=PAGES.map(([id,l])=>`<button data-go="${id}" class="${id==="run"?"on":""}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICONS[id]}</svg><span>${l}</span></button>`).join("")}
+function nav(el){el.innerHTML='<i class="nav-pill" aria-hidden="true"></i>'+PAGES.map(([id,l],i)=>`<button data-go="${id}" style="--i:${i}" class="${id==="run"?"on":""}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${PAGE_ICONS[id]}</svg><span>${l}</span></button>`).join("")}
 nav($("#nav"));nav($("#bottomNav"));
-function go(id){if(!PAGES.some(p=>p[0]===id))id="run";$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));if(location.hash!=="#"+id)location.hash=id;window.scrollTo({top:0})}
+function moveNavPills(instant){$$("#nav,#bottomNav").forEach(el=>{const pill=el.querySelector(".nav-pill"),b=el.querySelector("button.on");if(!pill||!b||!b.offsetWidth)return;if(instant)el.classList.add("pill-instant");pill.style.width=(b.offsetWidth-4)+"px";pill.style.height=(b.offsetHeight-4)+"px";pill.style.transform=`translate(${b.offsetLeft+2}px,${b.offsetTop+2}px)`;pill.classList.add("ready");if(instant)requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove("pill-instant")))})}
+requestAnimationFrame(()=>moveNavPills(true));
+window.addEventListener("resize",()=>moveNavPills(true));
+window.addEventListener("orientationchange",()=>setTimeout(()=>moveNavPills(true),80));
+function go(id){if(!PAGES.some(p=>p[0]===id))id="run";$$(".page").forEach(p=>p.classList.toggle("active",p.dataset.page===id));$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===id));moveNavPills(document.body.classList.contains("kbd-nav"));if(location.hash!=="#"+id)location.hash=id;window.scrollTo({top:0})}
 window.addEventListener("hashchange",()=>go(location.hash.slice(1)));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 let toastTimer;function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.add("hidden"),2200)}

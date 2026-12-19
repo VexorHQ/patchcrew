@@ -228,10 +228,19 @@ with sync_playwright() as pw:
     pg.click(".modelbox summary"); pg.wait_for_timeout(500)
     check("accordion animated close", pg.evaluate("!document.querySelector('.modelbox').open"))
     pg.wait_for_timeout(600)
-    navanim=pg.evaluate("""()=>{const b=document.querySelector("#bottomNav button.on");
-      const cs=getComputedStyle(b,"::before");const svg=getComputedStyle(b.querySelector("svg"));
-      return {pillOpacity:cs.opacity,pillTransition:cs.transitionProperty,svgTransform:svg.transform}}""")
-    check("nav bar animated active pill", navanim["pillOpacity"]=="1" and "transform" in navanim["pillTransition"] and navanim["svgTransform"]!="none")
+    pill0=pg.evaluate("document.querySelector('#bottomNav .nav-pill').style.transform")
+    pg.click("#bottomNav [data-go='export']"); pg.wait_for_timeout(120)
+    pillmid=pg.evaluate("getComputedStyle(document.querySelector('#bottomNav .nav-pill')).transform")
+    pg.wait_for_timeout(600)
+    navanim=pg.evaluate("""()=>{const pill=document.querySelector("#bottomNav .nav-pill");
+      const b=document.querySelector("#bottomNav button.on");const cs=getComputedStyle(pill);
+      const svg=getComputedStyle(b.querySelector("svg"));
+      return {opacity:cs.opacity,transition:cs.transitionProperty,dur:cs.transitionDuration,
+        transform:pill.style.transform,svgTransform:svg.transform,
+        aligned:Math.abs(pill.getBoundingClientRect().left-b.getBoundingClientRect().left)<4}}""")
+    check("nav sliding pill moves between tabs", pill0!=navanim["transform"] and navanim["opacity"]=="1"
+          and "transform" in navanim["transition"] and navanim["aligned"] and navanim["svgTransform"]!="none")
+    pg.click("#bottomNav [data-go='run']"); pg.wait_for_timeout(600)
     # overflow mobile + desktop
     check("mobile overflow 0", pg.evaluate("document.documentElement.scrollWidth<=390"))
     pg.set_viewport_size({"width":1280,"height":800}); pg.wait_for_timeout(300)
