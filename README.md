@@ -8,12 +8,18 @@ A human exports the PR pack and merges. PatchCrew never auto-merges.
 
 ## Run
 Static site, no build step: open `site/index.html` or serve `site/`.
-Live mode fetches public issues from the GitHub public API (no key).
-Seeded demo and deterministic mode are labelled in the UI.
+Live mode fetches a public issue and the real repo tree from the GitHub
+public API (no key), cites candidate files, and — because deterministic
+mode executes no reproduction and proposes no diff — the Verifier vetoes
+any fix claim and exports a labelled triage pack, never an invented patch.
+The seeded demo is a synthetic CSV issue whose repro and checks actually
+execute in the browser during the run; evidence text is generated from
+those executions. No external test suite is claimed.
 
 ## Architecture
 Orchestrator state machine → 5 agents with typed JSON artifacts →
-evidence index + hash-chained ledger → PR-pack export.
+evidence index + hash-chained ledger (each entry hashes the previous
+entry's hash with its own contents) → PR-pack / triage-pack export.
 Guardrails: issue text is untrusted data, diff caps, allowlisted checks,
 no default-branch writes, no secrets in client.
 
